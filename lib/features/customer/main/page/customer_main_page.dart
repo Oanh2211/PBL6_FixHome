@@ -3,6 +3,7 @@ import 'package:fixhome/features/customer/account/main/page/account_page.dart';
 import 'package:fixhome/features/customer/activity/page/customer_activity_page.dart';
 import 'package:fixhome/features/customer/home/main/page/service_category_page.dart';
 import 'package:fixhome/features/customer/notification/page/customer_notification_page.dart';
+import 'package:fixhome/features/shared/widget/glass_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -125,56 +126,31 @@ class _MainCustomerView extends State<MainCustomerPage> {
         ],
       ),
 
-      // Thanh điều hướng dưới cùng
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.surface,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textHint,
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+      bottomNavigationBar: GlassBottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: [
+          GlassNavigationItem(
+            icon: Icons.home_filled,
+            label: 'customer.main_nav.home'.tr(),
           ),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 12,
+          GlassNavigationItem(
+            icon: Icons.assignment_outlined,
+            label: 'customer.main_nav.activity'.tr(),
           ),
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home_filled),
-              label: 'customer.main_nav.home'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.assignment_outlined),
-              label: 'customer.main_nav.activity'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.notifications_none_outlined),
-              label: 'customer.main_nav.notification'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.person_outline),
-              label: 'customer.main_nav.profile'.tr(),
-            ),
-          ],
-        ),
+          GlassNavigationItem(
+            icon: Icons.notifications_none_outlined,
+            label: 'customer.main_nav.notification'.tr(),
+          ),
+          GlassNavigationItem(
+            icon: Icons.person_outline,
+            label: 'customer.main_nav.profile'.tr(),
+          ),
+        ],
       ),
     );
   }
