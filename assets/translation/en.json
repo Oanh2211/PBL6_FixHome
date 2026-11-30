@@ -429,6 +429,31 @@
         "itemized_list": "Itemized Repair Details",
         "tech_note": "Technician's Note",
         "payment_breakdown": "Transparent Payment Breakdown"
+      },
+      "repair_report": {
+        "view_result": "View acceptance result",
+        "title": "Repair Acceptance Result",
+        "order_code": "Order #{0}",
+        "completed_at": "Completed at",
+        "final_amount": "Final amount",
+        "work_performed": "Work performed",
+        "completion_note": "Technician's note",
+        "work_items": "Repair items",
+        "acceptance_media": "Acceptance evidence",
+        "no_media": "No acceptance media attached",
+        "warranty": "Warranty",
+        "warranty_duration": "Warranty duration",
+        "warranty_start": "Warranty starts",
+        "warranty_end": "Warranty ends",
+        "days": "{0} days",
+        "labor": "Labor",
+        "part": "Part",
+        "quantity": "Qty {0}",
+        "evidence_number": "Evidence {0}",
+        "open_video": "Tap to open video",
+        "video_error": "Unable to open this video",
+        "load_error": "Unable to load the repair acceptance result.",
+        "not_available": "Not available"
       }
     },
     "notification": {

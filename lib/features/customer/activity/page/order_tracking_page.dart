@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/activity/api/activity_api_service.dart';
 import 'package:fixhome/features/customer/activity/page/quote_detail_page.dart';
+import 'package:fixhome/features/customer/activity/page/repair_report_page.dart';
 import 'package:fixhome/features/customer/activity/page/tracking_map_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -411,6 +412,42 @@ class _OrderTrackingView extends StatelessWidget {
                       subtitle: 'customer.activity.tracking.step_5_sub'.tr(),
                       isLast: true,
                     ),
+                    if (const {
+                      'PENDING_ACCEPTANCE',
+                      'COMPLETED',
+                    }.contains(order.status.toUpperCase())) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    RepairReportPage(orderId: order.id),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: const Icon(Icons.fact_check_outlined, size: 18),
+                          label: Text(
+                            'customer.activity.repair_report.view_result'.tr(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
