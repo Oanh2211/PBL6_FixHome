@@ -3,6 +3,7 @@ import 'package:fixhome/features/technician/account/main/page/technician_account
 import 'package:fixhome/features/technician/activity/page/technician_activity_page.dart';
 import 'package:fixhome/features/technician/home/main/page/technician_home_page.dart';
 import 'package:fixhome/features/technician/notification/page/technician_notification_page.dart';
+import 'package:fixhome/features/shared/widget/glass_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -119,56 +120,31 @@ class _MainTechnicianView extends State<MainTechnicianPage> {
         ],
       ),
 
-      // 3. THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAVIGATION BAR)
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index; // Cập nhật tab khi người dùng bấm
-            });
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.surface,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textHint,
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+      bottomNavigationBar: GlassBottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: [
+          GlassNavigationItem(
+            icon: Icons.home_filled,
+            label: 'technician.main_nav.home'.tr(),
           ),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 12,
+          GlassNavigationItem(
+            icon: Icons.assignment_outlined,
+            label: 'technician.main_nav.activity'.tr(),
           ),
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home_filled),
-              label: 'technician.main_nav.home'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.assignment_outlined),
-              label: 'technician.main_nav.activity'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.notifications_none_outlined),
-              label: 'technician.main_nav.notification'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.person_outline),
-              label: 'technician.main_nav.profile'.tr(),
-            ),
-          ],
-        ),
+          GlassNavigationItem(
+            icon: Icons.notifications_none_outlined,
+            label: 'technician.main_nav.notification'.tr(),
+          ),
+          GlassNavigationItem(
+            icon: Icons.person_outline,
+            label: 'technician.main_nav.profile'.tr(),
+          ),
+        ],
       ),
     );
   }

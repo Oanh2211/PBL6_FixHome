@@ -383,6 +383,9 @@
       "status": {
         "pending": "Chờ báo giá",
         "quoting": "Chờ báo giá",
+        "waiting_quote": "Đang chờ báo giá",
+        "waiting_quotes": "Đang chờ báo giá",
+        "no_technician_found": "Đang tìm kiếm thợ",
         "technician_selected": "Đã chọn thợ",
         "travelling": "Đang di chuyển",
         "arrived": "Đã đến nơi",
@@ -395,6 +398,14 @@
         "call": "Gọi điện",
         "message": "Nhắn tin",
         "track_tech_on_way": "Theo dõi KTV trên đường",
+        "waiting_location": "Đang chờ kỹ thuật viên gửi vị trí đầu tiên",
+        "location_live": "Vị trí kỹ thuật viên đang được cập nhật",
+        "location_stale": "Vị trí chưa được cập nhật gần đây",
+        "reconnecting": "Đang kết nối lại vị trí trực tiếp...",
+        "tracking_ended": "Theo dõi vị trí trực tiếp đã kết thúc",
+        "auth_error": "Vui lòng đăng nhập lại để xem vị trí kỹ thuật viên",
+        "connection_error": "Không thể kết nối vị trí trực tiếp",
+        "snapshot_error": "Không thể tải lại vị trí mới nhất",
         "service_progress": "Tiến trình phục vụ",
         "step_1_title": "Gửi yêu cầu dịch vụ",
         "step_1_sub": "Hệ thống ghi nhận đơn #{0}",
@@ -846,6 +857,14 @@
         "btn_complete_repair": "Sửa chữa hoàn tất",
         "btn_confirm_paid": "Xác nhận khách đã thanh toán",
         "status_updated": "Cập nhật trạng thái đơn thành công!"
+      },
+      "tracking": {
+        "permission_required": "Hãy cho phép truy cập vị trí để chia sẻ lộ trình với khách hàng.",
+        "location_disabled": "Hãy bật định vị để bắt đầu chia sẻ lộ trình.",
+        "location_timeout": "Chưa lấy được GPS. Hãy ra khu vực thoáng và thử lại.",
+        "location_unavailable": "Không thể lấy vị trí. Kiểm tra quyền GPS rồi thử lại.",
+        "upload_failed": "Không thể gửi điểm GPS mới nhất. Hãy kiểm tra kết nối mạng.",
+        "final_location_not_sent": "Đơn đã chuyển sang đã đến nơi nhưng chưa gửi được GPS cuối cùng."
       },
       "final_quote": {
         "title": "Chốt giá",

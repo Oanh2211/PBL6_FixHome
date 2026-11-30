@@ -1,10 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
 import 'package:fixhome/features/technician/activity/api/technician_activity_api.dart';
+import 'package:fixhome/features/technician/activity/api/technician_location_tracking_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../model/technician_order_model.dart';
 
@@ -156,8 +155,57 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
           savedWarrantyDays: resolvedWarranty,
         ),
       );
+      if (order.status == 'TRAVELLING') {
+        await _startLocationTracking(order.id);
+      }
     } catch (e) {
       emit(OrderDetailError(e.toString()));
+    }
+  }
+
+  Future<bool> _startLocationTracking(int orderId) async {
+    try {
+      await TechnicianLocationTrackingService.instance.start(
+        orderId,
+        onUploadError: _showLocationUploadError,
+      );
+      return true;
+    } on LocationTrackingException catch (error) {
+      final messageKey = switch (error.code) {
+        'permission_denied' =>
+          'technician.activity.tracking.permission_required',
+        'location_disabled' => 'technician.activity.tracking.location_disabled',
+        'location_timeout' => 'technician.activity.tracking.location_timeout',
+        _ => 'technician.activity.tracking.location_unavailable',
+      };
+      final currentState = state;
+      if (currentState is OrderDetailLoaded) {
+        emit(currentState.copyWith(actionErrorMessage: messageKey));
+      }
+      return false;
+    } catch (_) {
+      final currentState = state;
+      if (currentState is OrderDetailLoaded) {
+        emit(
+          currentState.copyWith(
+            actionErrorMessage:
+                'technician.activity.tracking.location_unavailable',
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  void _showLocationUploadError() {
+    if (isClosed) return;
+    final currentState = state;
+    if (currentState is OrderDetailLoaded) {
+      emit(
+        currentState.copyWith(
+          actionErrorMessage: 'technician.activity.tracking.upload_failed',
+        ),
+      );
     }
   }
 
@@ -170,12 +218,64 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
     emit(currentState.copyWith(isUpdating: true));
     try {
       TechnicianOrderModel updated;
+      var finalLocationSynced = true;
       switch (order.status) {
         case 'TECHNICIAN_SELECTED':
           updated = await _api.startTravelling(order.id);
+          final trackingStarted = await _startLocationTracking(order.id);
+          final trackingState = state;
+          if (!trackingStarted) {
+            final failedState = state;
+            if (failedState is OrderDetailLoaded) {
+              emit(
+                failedState.copyWith(
+                  order: updated,
+                  isUpdating: false,
+                  actionErrorMessage: failedState.actionErrorMessage,
+                ),
+              );
+            }
+            return;
+          }
+          if (trackingState is OrderDetailLoaded &&
+              trackingState.actionErrorMessage != null) {
+            emit(
+              trackingState.copyWith(
+                order: updated,
+                isUpdating: false,
+                actionErrorMessage: trackingState.actionErrorMessage,
+              ),
+            );
+            return;
+          }
           break;
         case 'TRAVELLING':
-          updated = await _api.arriveAtLocation(order.id);
+          try {
+            finalLocationSynced = await TechnicianLocationTrackingService
+                .instance
+                .stopAndFlush();
+          } catch (_) {
+            finalLocationSynced = false;
+          }
+          try {
+            updated = await _api.arriveAtLocation(order.id);
+          } catch (error) {
+            await _startLocationTracking(order.id);
+            final latestState = state;
+            final errorMessage = latestState is OrderDetailLoaded
+                ? latestState.actionErrorMessage ?? error.toString()
+                : error.toString();
+            if (latestState is OrderDetailLoaded) {
+              emit(
+                latestState.copyWith(
+                  order: order,
+                  isUpdating: false,
+                  actionErrorMessage: errorMessage,
+                ),
+              );
+            }
+            return;
+          }
           break;
         case 'ARRIVED':
           updated = await _api.startRepair(order.id);
@@ -197,7 +297,9 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
         currentState.copyWith(
           order: updated,
           isUpdating: false,
-          actionSuccessMessage: 'technician.activity.detail.status_updated',
+          actionSuccessMessage: finalLocationSynced
+              ? 'technician.activity.detail.status_updated'
+              : 'technician.activity.tracking.final_location_not_sent',
         ),
       );
     } catch (e) {
@@ -283,6 +385,7 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
         evidenceFiles: evidenceFiles,
       );
 
+      await TechnicianLocationTrackingService.instance.stop();
       await _clearQuoteCache(order.id);
 
       emit(
@@ -313,5 +416,11 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
       );
       return false;
     }
+  }
+
+  @override
+  Future<void> close() async {
+    TechnicianLocationTrackingService.instance.detachErrorListener();
+    return super.close();
   }
 }

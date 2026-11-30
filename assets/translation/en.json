@@ -381,6 +381,9 @@
       "status": {
         "pending": "Pending Quote",
         "quoting": "Pending Quote",
+        "waiting_quote": "Waiting for a quote",
+        "waiting_quotes": "Waiting for a quote",
+        "no_technician_found": "Finding a technician",
         "technician_selected": "Tech Selected",
         "travelling": "Travelling",
         "arrived": "Arrived",
@@ -393,6 +396,14 @@
         "call": "Call",
         "message": "Message",
         "track_tech_on_way": "Track Technician on Route",
+        "waiting_location": "Waiting for the technician's first location",
+        "location_live": "Technician location is updating live",
+        "location_stale": "Location has not been updated recently",
+        "reconnecting": "Reconnecting to live location...",
+        "tracking_ended": "Live location tracking has ended",
+        "auth_error": "Sign in again to view technician location",
+        "connection_error": "Live location connection failed",
+        "snapshot_error": "Couldn't refresh the latest location",
         "service_progress": "Service Progress",
         "step_1_title": "Service Request Sent",
         "step_1_sub": "System recorded order #{0}",
@@ -843,6 +854,14 @@
         "btn_complete_repair": "Repair Completed",
         "btn_confirm_paid": "Confirm Customer Paid",
         "status_updated": "Order status updated successfully!"
+      },
+      "tracking": {
+        "permission_required": "Allow location access to share your route with the customer.",
+        "location_disabled": "Turn on device location to start sharing your route.",
+        "location_timeout": "Couldn't get a GPS fix. Move to an open area and try again.",
+        "location_unavailable": "Location is unavailable. Check GPS permission and try again.",
+        "upload_failed": "Couldn't upload the latest GPS point. Check your connection.",
+        "final_location_not_sent": "Order arrived, but the final GPS point couldn't be uploaded."
       },
       "final_quote": {
         "title": "Final Quote",

@@ -78,14 +78,18 @@ class _TechnicianOrderDetailView extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.actionSuccessMessage!.tr()),
-                backgroundColor: AppColors.success,
+                backgroundColor:
+                    state.actionSuccessMessage ==
+                        'technician.activity.tracking.final_location_not_sent'
+                    ? const Color(0xFFD97706)
+                    : AppColors.success,
               ),
             );
           }
           if (state.actionErrorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.actionErrorMessage!),
+                content: Text(state.actionErrorMessage!.tr()),
                 backgroundColor: AppColors.error,
               ),
             );
