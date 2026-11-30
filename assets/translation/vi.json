@@ -431,6 +431,31 @@
         "itemized_list": "Chi tiết hạng mục sửa chữa",
         "tech_note": "Ghi chú của KTV",
         "payment_breakdown": "Cơ cấu thanh toán minh bạch"
+      },
+      "repair_report": {
+        "view_result": "Xem kết quả nghiệm thu",
+        "title": "Kết quả nghiệm thu",
+        "order_code": "Đơn hàng #{0}",
+        "completed_at": "Hoàn thành lúc",
+        "final_amount": "Tổng chi phí",
+        "work_performed": "Nội dung công việc",
+        "completion_note": "Ghi chú của thợ",
+        "work_items": "Hạng mục sửa chữa",
+        "acceptance_media": "Bằng chứng nghiệm thu",
+        "no_media": "Chưa có hình ảnh hoặc video nghiệm thu",
+        "warranty": "Bảo hành",
+        "warranty_duration": "Thời hạn bảo hành",
+        "warranty_start": "Bắt đầu bảo hành",
+        "warranty_end": "Kết thúc bảo hành",
+        "days": "{0} ngày",
+        "labor": "Tiền công",
+        "part": "Linh kiện",
+        "quantity": "SL {0}",
+        "evidence_number": "Bằng chứng {0}",
+        "open_video": "Nhấn để mở video",
+        "video_error": "Không thể mở video này",
+        "load_error": "Không thể tải kết quả nghiệm thu. Vui lòng thử lại.",
+        "not_available": "Chưa có thông tin"
       }
     },
     "notification": {

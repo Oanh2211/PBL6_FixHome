@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fixhome/common/network/dio_client.dart';
 import 'package:fixhome/features/customer/activity/model/quote_model.dart';
+import 'package:fixhome/features/customer/activity/model/repair_report_model.dart';
 import 'package:fixhome/features/customer/activity/model/repair_order_model.dart';
 import 'package:fixhome/features/customer/activity/model/service_catalog_model.dart';
 
@@ -52,6 +53,16 @@ class ActivityApiService {
     final response = await _dio.get('/repair-orders/$orderId');
     final order = RepairOrderModel.fromJson(response.data);
     return _enrichOrder(order);
+  }
+
+  /// GET /repair-orders/{orderId}/repair-report
+  Future<RepairReportModel> getRepairReport(int orderId) async {
+    final response = await _dio.get(
+      '/repair-orders/$orderId/repair-report',
+    );
+    return RepairReportModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   /// 3. GET /repair-orders/{orderId}/quotes
