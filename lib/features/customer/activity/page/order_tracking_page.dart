@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/activity/api/activity_api_service.dart';
+import 'package:fixhome/features/customer/activity/page/customer_review_page.dart';
 import 'package:fixhome/features/customer/activity/page/quote_detail_page.dart';
 import 'package:fixhome/features/customer/activity/page/repair_report_page.dart';
 import 'package:fixhome/features/customer/activity/page/tracking_map_card.dart';
@@ -24,10 +28,70 @@ class OrderTrackingPage extends StatelessWidget {
   }
 }
 
-class _OrderTrackingView extends StatelessWidget {
+class _OrderTrackingView extends StatefulWidget {
   final int orderId;
 
   const _OrderTrackingView({required this.orderId});
+
+  @override
+  State<_OrderTrackingView> createState() => _OrderTrackingViewState();
+}
+
+class _OrderTrackingViewState extends State<_OrderTrackingView> {
+  bool _hasReviewed = false;
+  bool _isCheckingReview = false;
+  bool _reviewStatusChecked = false;
+  bool _reviewStatusFailed = false;
+
+  Future<void> _checkReviewStatus(int orderId) async {
+    setState(() => _isCheckingReview = true);
+    try {
+      final review = await ActivityApiService().getOrderReview(orderId);
+      if (!mounted) return;
+      setState(() {
+        _hasReviewed = review != null;
+        _reviewStatusChecked = true;
+        _reviewStatusFailed = false;
+      });
+    } on DioException {
+      if (!mounted) return;
+      setState(() {
+        _reviewStatusChecked = true;
+        _reviewStatusFailed = true;
+      });
+    } on FormatException {
+      if (!mounted) return;
+      setState(() {
+        _reviewStatusChecked = true;
+        _reviewStatusFailed = true;
+      });
+    } finally {
+      if (mounted) setState(() => _isCheckingReview = false);
+    }
+  }
+
+  Future<void> _openReview({
+    required int orderId,
+    required String technicianName,
+    String? technicianAvatarUrl,
+  }) async {
+    final submitted = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CustomerReviewPage(
+          orderId: orderId,
+          technicianName: technicianName,
+          technicianAvatarUrl: technicianAvatarUrl,
+        ),
+      ),
+    );
+    if (!mounted || submitted != true) return;
+    setState(() {
+      _hasReviewed = true;
+      _reviewStatusChecked = true;
+      _reviewStatusFailed = false;
+    });
+  }
 
   int _getCurrentStepIndex(String status) {
     switch (status.toUpperCase()) {
@@ -66,6 +130,11 @@ class _OrderTrackingView extends StatelessWidget {
     return BlocConsumer<OrderTrackingCubit, OrderTrackingState>(
       listener: (context, state) {
         if (state is OrderTrackingLoaded) {
+          if (state.order.status.toUpperCase() == 'COMPLETED' &&
+              !_reviewStatusChecked &&
+              !_isCheckingReview) {
+            unawaited(_checkReviewStatus(state.order.id));
+          }
           if (state.actionError != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -124,7 +193,7 @@ class _OrderTrackingView extends StatelessWidget {
                             ? null
                             : () => context
                                   .read<OrderTrackingCubit>()
-                                  .confirmCompletion(orderId),
+                                  .confirmCompletion(widget.orderId),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -184,7 +253,7 @@ class _OrderTrackingView extends StatelessWidget {
               ElevatedButton(
                 onPressed: () => context
                     .read<OrderTrackingCubit>()
-                    .fetchOrderDetail(orderId),
+                    .fetchOrderDetail(widget.orderId),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -206,7 +275,7 @@ class _OrderTrackingView extends StatelessWidget {
       return RefreshIndicator(
         color: AppColors.primary,
         onRefresh: () =>
-            context.read<OrderTrackingCubit>().fetchOrderDetail(orderId),
+            context.read<OrderTrackingCubit>().fetchOrderDetail(widget.orderId),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
@@ -443,6 +512,62 @@ class _OrderTrackingView extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (order.status.toUpperCase() == 'COMPLETED') ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          onPressed: _isCheckingReview
+                              ? null
+                              : () => _openReview(
+                                  orderId: order.id,
+                                  technicianName: tech?.fullName ?? '',
+                                  technicianAvatarUrl: tech?.avatarUrl,
+                                ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.surface,
+                            disabledBackgroundColor: AppColors.primaryLight,
+                            disabledForegroundColor: AppColors.surface,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: _isCheckingReview
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.surface,
+                                  ),
+                                )
+                              : Icon(
+                                  _hasReviewed
+                                      ? Icons.rate_review_outlined
+                                      : Icons.star_outline_rounded,
+                                  size: 19,
+                                ),
+                          label: Text(
+                            _isCheckingReview
+                                ? 'customer.activity.review.checking_review'
+                                      .tr()
+                                : _hasReviewed
+                                ? 'customer.activity.review.view_submitted_review'
+                                      .tr()
+                                : _reviewStatusFailed
+                                ? 'customer.activity.review.open_review'.tr()
+                                : 'customer.activity.review.write_review'.tr(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
                             ),
                           ),
                         ),
