@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fixhome/common/network/dio_client.dart';
 import 'package:fixhome/features/customer/activity/model/quote_model.dart';
+import 'package:fixhome/features/customer/activity/model/customer_review_model.dart';
 import 'package:fixhome/features/customer/activity/model/repair_report_model.dart';
 import 'package:fixhome/features/customer/activity/model/repair_order_model.dart';
 import 'package:fixhome/features/customer/activity/model/service_catalog_model.dart';
@@ -57,12 +58,8 @@ class ActivityApiService {
 
   /// GET /repair-orders/{orderId}/repair-report
   Future<RepairReportModel> getRepairReport(int orderId) async {
-    final response = await _dio.get(
-      '/repair-orders/$orderId/repair-report',
-    );
-    return RepairReportModel.fromJson(
-      response.data as Map<String, dynamic>,
-    );
+    final response = await _dio.get('/repair-orders/$orderId/repair-report');
+    return RepairReportModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   /// 3. GET /repair-orders/{orderId}/quotes
@@ -108,6 +105,35 @@ class ActivityApiService {
   /// 7. POST /repair-orders/{orderId}/confirm-completion
   Future<void> confirmOrderCompletion(int orderId) async {
     await _dio.post('/repair-orders/$orderId/confirm-completion');
+  }
+
+  /// GET /repair-orders/{orderId}/reviews
+  Future<CustomerReviewModel?> getOrderReview(int orderId) async {
+    try {
+      final response = await _dio.get('/repair-orders/$orderId/reviews');
+      final data = response.data;
+      if (data == null) return null;
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Invalid customer review response');
+      }
+      if (data.isEmpty) return null;
+      return CustomerReviewModel.fromJson(data);
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// POST /repair-orders/{orderId}/reviews
+  Future<void> submitOrderReview({
+    required int orderId,
+    required int rating,
+    required String comment,
+  }) async {
+    await _dio.post(
+      '/repair-orders/$orderId/reviews',
+      data: {'rating': rating, 'comment': comment},
+    );
   }
 
   /// 6. GET /service-categories/{categoryId}/device-types
