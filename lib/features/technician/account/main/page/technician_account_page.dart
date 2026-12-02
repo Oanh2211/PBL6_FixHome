@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/technician/account/change_password/page/change_password_page.dart';
+import 'package:fixhome/features/technician/account/bank_account/page/technician_bank_accounts_page.dart';
 
 import 'package:fixhome/features/technician/account/main/api/technician_account_api.dart';
 import 'package:fixhome/features/technician/account/main/cubit/technician_account_cubit.dart';
@@ -223,7 +224,13 @@ class _TechnicianAccountView extends StatelessWidget {
                             title: 'technician.account.linked_accounts'.tr(),
                             subtitle: 'technician.account.linked_accounts_desc'
                                 .tr(),
-                            onTap: () {},
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const TechnicianBankAccountsPage(),
+                              ),
+                            ),
                           ),
                           _buildMenuItem(
                             icon: Icons.location_on_outlined,

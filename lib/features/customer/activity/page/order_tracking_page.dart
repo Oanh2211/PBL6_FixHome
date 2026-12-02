@@ -8,6 +8,7 @@ import 'package:fixhome/features/customer/activity/page/customer_review_page.dar
 import 'package:fixhome/features/customer/activity/page/quote_detail_page.dart';
 import 'package:fixhome/features/customer/activity/page/repair_report_page.dart';
 import 'package:fixhome/features/customer/activity/page/tracking_map_card.dart';
+import 'package:fixhome/features/customer/chat/page/chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/order_tracking_cubit.dart';
@@ -355,7 +356,21 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () {},
+                              onPressed: () {
+                                final technicianName = tech.fullName.trim();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChatPage(
+                                      orderId: order.id,
+                                      orderCode: order.orderCode,
+                                      contactName: technicianName.isEmpty
+                                          ? 'customer.chat.technician'.tr()
+                                          : technicianName,
+                                    ),
+                                  ),
+                                );
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
