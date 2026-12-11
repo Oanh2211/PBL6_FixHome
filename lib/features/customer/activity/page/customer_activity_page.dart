@@ -3,6 +3,10 @@ import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/activity/api/activity_api_service.dart';
 import 'package:fixhome/features/customer/activity/model/repair_order_model.dart';
 import 'package:fixhome/features/customer/activity/page/order_tracking_page.dart';
+import 'package:fixhome/features/customer/activity/warranty/model/warranty_request_model.dart';
+import 'package:fixhome/features/customer/activity/warranty/page/create_warranty_page.dart';
+import 'package:fixhome/features/customer/activity/warranty/page/order_warranty_list_sheet.dart';
+import 'package:fixhome/features/customer/activity/warranty/page/warranty_tracking_page.dart';
 import 'package:fixhome/features/customer/chat/page/chat_page.dart';
 import 'package:fixhome/features/customer/home/find_technician/page/view_quote_page.dart';
 import 'package:flutter/material.dart';
@@ -69,14 +73,10 @@ class _CustomerActivityView extends StatelessWidget {
         }
 
         if (state is ActivityLoaded) {
-          final displayedOrders = state.selectedTabIndex == 0
-              ? state.activeOrders
-              : state.completedOrders;
-
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Segmented Tab Bar
+              // Segmented Tab Bar (3 tabs: Đang tiến hành, Lịch sử đã xong, Bảo hành)
               Container(
                 color: AppColors.surface,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -106,81 +106,271 @@ class _CustomerActivityView extends StatelessWidget {
                               context.read<ActivityCubit>().switchTab(1),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Tiêu đề "Đơn sửa chữa hiện tại"
-              if (state.selectedTabIndex == 0 && displayedOrders.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF97316),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'customer.activity.current_repair_order'.tr(),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: _TabButton(
+                          title: 'customer.activity.warranty_tab'.tr(),
+                          count: state.warrantyRequests.length,
+                          isSelected: state.selectedTabIndex == 2,
+                          onTap: () =>
+                              context.read<ActivityCubit>().switchTab(2),
                         ),
                       ),
                     ],
                   ),
                 ),
-
-              // Danh sách đơn hàng
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: () => context.read<ActivityCubit>().loadOrders(),
-                  child: displayedOrders.isEmpty
-                      ? ListView(
-                          children: [
-                            SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.45,
-                              child: Center(
-                                child: Text(
-                                  'customer.activity.no_orders_found'.tr(),
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount: displayedOrders.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 14),
-                          itemBuilder: (context, index) {
-                            final order = displayedOrders[index];
-                            return _OrderActivityCard(
-                              order: order,
-                              statusLabel: _getStatusLabel(order.status),
-                            );
-                          },
-                        ),
-                ),
               ),
+
+              if (state.selectedTabIndex == 0)
+                Expanded(child: _buildActiveOrdersTab(context, state))
+              else if (state.selectedTabIndex == 1)
+                Expanded(child: _buildCompletedHistoryTab(context, state))
+              else
+                Expanded(child: _buildWarrantyTab(context, state)),
             ],
           );
         }
 
         return const SizedBox.shrink();
       },
+    );
+  }
+
+  bool _isOrderUnderWarranty(RepairOrderModel order) {
+    final days = order.matchedQuote?.warrantyDurationDays ?? 0;
+    if (days <= 0) return false;
+    final completedAt = order.completedAt ?? order.updatedAt ?? order.createdAt;
+    if (completedAt == null) return true;
+    final end = completedAt.add(Duration(days: days));
+    return end.isAfter(DateTime.now());
+  }
+
+  Widget _buildActiveOrdersTab(BuildContext context, ActivityLoaded state) {
+    final orders = state.activeOrders;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (orders.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF97316),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'customer.activity.current_repair_order'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => context.read<ActivityCubit>().loadOrders(),
+            child: orders.isEmpty
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.45,
+                        child: Center(
+                          child: Text(
+                            'customer.activity.no_orders_found'.tr(),
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: orders.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      final order = orders[index];
+                      return _OrderActivityCard(
+                        order: order,
+                        statusLabel: _getStatusLabel(order.status),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompletedHistoryTab(BuildContext context, ActivityLoaded state) {
+    final filteredOrders = state.completedOrders.where((order) {
+      if (state.historyWarrantyFilter == 1) {
+        return _isOrderUnderWarranty(order);
+      }
+      if (state.historyWarrantyFilter == 2) {
+        return !_isOrderUnderWarranty(order);
+      }
+      return true;
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _WarrantyFilterChips(
+          selectedFilter: state.historyWarrantyFilter,
+          onSelect: (filter) =>
+              context.read<ActivityCubit>().switchHistoryFilter(filter),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.history_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'customer.activity.recent_history_title'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                'customer.activity.completed_orders_count'.tr(
+                  args: ['${filteredOrders.length}'],
+                ),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => context.read<ActivityCubit>().loadOrders(),
+            child: filteredOrders.isEmpty
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.4,
+                        child: Center(
+                          child: Text(
+                            'customer.activity.no_orders_found'.tr(),
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: filteredOrders.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      final order = filteredOrders[index];
+                      final orderWarranties = state.warrantiesForOrder(
+                        order.id,
+                      );
+                      return _CompletedOrderCard(
+                        order: order,
+                        orderWarranties: orderWarranties,
+                        onWarrantyCreated: (created) => context
+                            .read<ActivityCubit>()
+                            .addCreatedWarranty(created),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWarrantyTab(BuildContext context, ActivityLoaded state) {
+    final filteredWarranties = state.warrantyRequests.where((item) {
+      if (state.warrantyTabFilter == 1) {
+        return item.isStillUnderWarranty;
+      }
+      if (state.warrantyTabFilter == 2) {
+        return !item.isStillUnderWarranty;
+      }
+      return true;
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _WarrantyFilterChips(
+          selectedFilter: state.warrantyTabFilter,
+          onSelect: (filter) =>
+              context.read<ActivityCubit>().switchWarrantyTabFilter(filter),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => context.read<ActivityCubit>().loadOrders(),
+            child: filteredWarranties.isEmpty
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.45,
+                        child: Center(
+                          child: Text(
+                            'customer.activity.warranty.empty_warranties'.tr(),
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: filteredWarranties.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      final warranty = filteredWarranties[index];
+                      final matchingOrder = state.completedOrders
+                          .cast<RepairOrderModel?>()
+                          .firstWhere(
+                            (o) => o?.id == warranty.orderId,
+                            orElse: () => null,
+                          );
+                      return _WarrantyRequestCard(
+                        warranty: warranty,
+                        matchingOrder: matchingOrder,
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -655,6 +845,570 @@ class _OrderActivityCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WarrantyFilterChips extends StatelessWidget {
+  final int selectedFilter;
+  final ValueChanged<int> onSelect;
+
+  const _WarrantyFilterChips({
+    required this.selectedFilter,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = [
+      'customer.activity.filter_all'.tr(),
+      'customer.activity.filter_under_warranty'.tr(),
+      'customer.activity.filter_expired_warranty'.tr(),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      child: Row(
+        children: List.generate(labels.length, (index) {
+          final isSelected = selectedFilter == index;
+          return Padding(
+            padding: EdgeInsets.only(right: index < labels.length - 1 ? 8 : 0),
+            child: InkWell(
+              onTap: () => onSelect(index),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primaryDark
+                      : AppColors.primaryLight.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  labels[index],
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.primaryDark,
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _CompletedOrderCard extends StatelessWidget {
+  final RepairOrderModel order;
+  final List<WarrantyRequestModel> orderWarranties;
+  final ValueChanged<WarrantyRequestModel> onWarrantyCreated;
+
+  const _CompletedOrderCard({
+    required this.order,
+    required this.orderWarranties,
+    required this.onWarrantyCreated,
+  });
+
+  String _formatCurrency(num amount) {
+    final formatter = NumberFormat('#,###', 'vi_VN');
+    return '${formatter.format(amount).replaceAll(',', '.')}đ';
+  }
+
+  void _openCreateWarranty(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            CreateWarrantyPage(order: order, onCreated: onWarrantyCreated),
+      ),
+    );
+  }
+
+  void _openWarrantyTracking(
+    BuildContext context,
+    WarrantyRequestModel warranty,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            WarrantyTrackingPage(warrantyId: warranty.id, order: order),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final warrantyDays = order.matchedQuote?.warrantyDurationDays ?? 0;
+    final completedAt = order.completedAt ?? order.updatedAt ?? order.createdAt;
+    final completedDateStr = completedAt != null
+        ? DateFormat('dd/MM/yyyy').format(completedAt.toLocal())
+        : '';
+
+    bool isUnderWarranty = false;
+    int remainingDays = 0;
+    int expiredDays = 0;
+
+    if (warrantyDays > 0 && completedAt != null) {
+      final end = completedAt.add(Duration(days: warrantyDays));
+      final now = DateTime.now();
+      if (end.isAfter(now)) {
+        isUnderWarranty = true;
+        remainingDays = end.difference(now).inDays;
+        if (remainingDays < 1) remainingDays = 1;
+      } else {
+        expiredDays = now.difference(end).inDays;
+      }
+    }
+
+    final titleText = [
+      if (order.deviceTypeName != null && order.deviceTypeName!.isNotEmpty)
+        order.deviceTypeName!,
+      if (order.issueDescription.isNotEmpty) order.issueDescription,
+    ].join(' - ');
+
+    final amount = order.finalAmount ?? order.matchedQuote?.payableMaxAmount;
+    final subtitleText = (completedDateStr.isNotEmpty && amount != null)
+        ? 'customer.activity.warranty.completed_and_paid'.tr(
+            args: [completedDateStr, _formatCurrency(amount)],
+          )
+        : (completedDateStr.isNotEmpty
+              ? 'customer.activity.warranty.completed_date'.tr(
+                  args: [completedDateStr],
+                )
+              : order.orderCode);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (warrantyDays > 0) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isUnderWarranty
+                    ? AppColors.success.withValues(alpha: 0.12)
+                    : AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isUnderWarranty
+                        ? Icons.verified_rounded
+                        : Icons.access_time_rounded,
+                    size: 14,
+                    color: isUnderWarranty
+                        ? AppColors.success
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    isUnderWarranty
+                        ? 'customer.activity.warranty.days_remaining'.tr(
+                            args: ['$remainingDays'],
+                          )
+                        : 'customer.activity.warranty.expired_days'.tr(
+                            args: [
+                              '${expiredDays > 0 ? expiredDays : warrantyDays}',
+                            ],
+                          ),
+                    style: TextStyle(
+                      color: isUnderWarranty
+                          ? const Color(0xFF15803D)
+                          : AppColors.textSecondary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.ac_unit_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titleText.isNotEmpty ? titleText : order.orderCode,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitleText,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          // Nút bảo hành theo số lượng yêu cầu bảo hành của đơn
+          if (orderWarranties.length >= 2) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => OrderWarrantyListSheet(
+                      order: order,
+                      warranties: orderWarranties,
+                      onSelectWarranty: (w) =>
+                          _openWarrantyTracking(context, w),
+                      onCreateNew: isUnderWarranty
+                          ? () => _openCreateWarranty(context)
+                          : null,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.list_alt_rounded, size: 18),
+                label: Text(
+                  'customer.activity.warranty.view_requests_btn'.tr(
+                    args: ['${orderWarranties.length}'],
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ] else if (orderWarranties.length == 1) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () =>
+                    _openWarrantyTracking(context, orderWarranties.first),
+                icon: const Icon(Icons.verified_user_outlined, size: 18),
+                label: Text(
+                  'customer.activity.warranty.track_order_btn'.tr(),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ] else if (isUnderWarranty || warrantyDays == 0) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _openCreateWarranty(context),
+                icon: const Icon(Icons.verified_user_outlined, size: 18),
+                label: Text(
+                  'customer.activity.warranty.request_free_btn'.tr(),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFB45309),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+          // Theo dõi đơn để xem nghiệm thu, đánh giá và gửi khiếu nại
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => OrderTrackingPage(orderId: order.id),
+                  ),
+                );
+              },
+              icon: const Icon(
+                Icons.track_changes_rounded,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              label: Text(
+                'customer.activity.track_order'.tr(),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryLight.withValues(alpha: 0.1),
+                foregroundColor: AppColors.textPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WarrantyRequestCard extends StatelessWidget {
+  final WarrantyRequestModel warranty;
+  final RepairOrderModel? matchingOrder;
+
+  const _WarrantyRequestCard({required this.warranty, this.matchingOrder});
+
+  @override
+  Widget build(BuildContext context) {
+    final isUnderWarranty = warranty.isStillUnderWarranty;
+    final remainingDays = warranty.remainingWarrantyDays;
+    final deviceTitle = warranty.device?.deviceTypeName.isNotEmpty == true
+        ? warranty.device!.deviceTypeName
+        : (matchingOrder?.deviceTypeName ??
+              matchingOrder?.categoryName ??
+              'customer.activity.default_category'.tr());
+
+    final completedDate =
+        warranty.orderSnapshot?.completedAt ??
+        matchingOrder?.completedAt ??
+        warranty.createdAt;
+    final dateStr = completedDate != null
+        ? DateFormat('dd/MM/yyyy').format(completedDate.toLocal())
+        : '';
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: isUnderWarranty
+                  ? AppColors.success.withValues(alpha: 0.12)
+                  : AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isUnderWarranty
+                      ? Icons.verified_rounded
+                      : Icons.access_time_rounded,
+                  size: 14,
+                  color: isUnderWarranty
+                      ? AppColors.success
+                      : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  isUnderWarranty
+                      ? (remainingDays > 0
+                            ? 'customer.activity.warranty.days_remaining'.tr(
+                                args: ['$remainingDays'],
+                              )
+                            : 'customer.activity.warranty.under_warranty'.tr())
+                      : 'customer.activity.warranty.expired'.tr(),
+                  style: TextStyle(
+                    color: isUnderWarranty
+                        ? const Color(0xFF15803D)
+                        : AppColors.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.ac_unit_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deviceTitle,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (dateStr.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'customer.activity.warranty.completed_date'.tr(
+                          args: [dateStr],
+                        ),
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                    if (warranty.issueDescription.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        warranty.issueDescription,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WarrantyTrackingPage(
+                      warrantyId: warranty.id,
+                      order: matchingOrder,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.verified_user_outlined, size: 18),
+              label: Text(
+                'customer.activity.warranty.track_request_btn'.tr(),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
           ),
         ],
       ),

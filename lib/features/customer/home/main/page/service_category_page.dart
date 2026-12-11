@@ -375,7 +375,7 @@ class _ServiceCategoryViewState extends State<_ServiceCategoryView> {
               ),
               itemBuilder: (context, index) {
                 final device = state.deviceTypes[index];
-                return _buildDeviceItem(device);
+                return _buildDeviceItem(context, state, device);
               },
             ),
           ],
@@ -386,14 +386,37 @@ class _ServiceCategoryViewState extends State<_ServiceCategoryView> {
 
   // ================= DEVICE ITEM =================
 
-  Widget _buildDeviceItem(DeviceTypeModel device) {
+  Widget _buildDeviceItem(
+    BuildContext context,
+    ServiceCategoryState state,
+    DeviceTypeModel device,
+  ) {
     return InkWell(
       key: Key('home_device_${device.id}'),
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        debugPrint('Device ID: ${device.id}');
-        debugPrint('Device Name: ${device.name}');
-        debugPrint('Category ID: ${device.categoryId}');
+        final matchedCategory = state.categories
+            .where((category) => category.id == device.categoryId)
+            .toList();
+        final categoryName = matchedCategory.isNotEmpty
+            ? matchedCategory.first.name
+            : 'customer.home_tab.service_category.title'.tr();
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DeviceTypePage(
+              categoryId: device.categoryId,
+              categoryName: categoryName,
+              initialDeviceId: device.id,
+              initialDeviceName: device.name,
+              onDeviceTap: (selectedDevice) {
+                debugPrint('Category ID: ${device.categoryId}');
+                debugPrint('Device ID: ${selectedDevice.id}');
+              },
+            ),
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

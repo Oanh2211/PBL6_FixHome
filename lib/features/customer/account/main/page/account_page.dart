@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/account/change_password/page/change_password_page.dart';
 import 'package:fixhome/features/customer/account/profile/page/profile_page.dart';
+import 'package:fixhome/features/customer/account/complaint/page/complaint_list_page.dart';
+import 'package:fixhome/features/customer/account/support/page/support_ticket_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -117,6 +119,19 @@ class _AccountView extends StatelessWidget {
                         'customer.account.referral'.tr(),
                       ),
                     ),
+                    _MenuItem(
+                      icon: Icons.report_problem_outlined,
+                      color: const Color(0xFF1687A7),
+                      background: paleGreen,
+                      title: 'customer.complaint.list_title'.tr(),
+                      subtitle: 'customer.complaint.account_desc'.tr(),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ComplaintListPage(),
+                        ),
+                      ),
+                    ),
                   ]),
                   const SizedBox(height: 16),
                   _sectionTitle('customer.account.security'.tr()),
@@ -148,10 +163,12 @@ class _AccountView extends StatelessWidget {
                       color: const Color(0xFF1687A7),
                       background: paleGreen,
                       title: 'customer.account.support'.tr(),
-                      subtitle: 'customer.account.support_desc'.tr(),
-                      onTap: () => _showMessage(
+                      subtitle: 'customer.support_ticket.account_desc'.tr(),
+                      onTap: () => Navigator.push(
                         context,
-                        'customer.account.support'.tr(),
+                        MaterialPageRoute(
+                          builder: (_) => const SupportTicketListPage(),
+                        ),
                       ),
                     ),
                   ]),

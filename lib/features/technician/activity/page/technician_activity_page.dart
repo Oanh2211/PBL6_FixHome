@@ -4,6 +4,9 @@ import 'package:fixhome/features/shared/widget/app_network_image.dart';
 import 'package:fixhome/features/technician/activity/api/technician_activity_api.dart';
 import 'package:fixhome/features/technician/activity/page/technician_order_detail_page.dart';
 import 'package:fixhome/features/technician/chat/page/technician_chat_page.dart';
+import 'package:fixhome/features/technician/activity/warranty/api/technician_warranty_api.dart';
+import 'package:fixhome/features/technician/activity/warranty/cubit/technician_warranty_cubit.dart';
+import 'package:fixhome/features/technician/activity/warranty/page/technician_warranty_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/technician_activity_cubit.dart';
@@ -14,10 +17,18 @@ class TechnicianActivityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          TechnicianActivityCubit(TechnicianActivityApi())
-            ..loadOrders(scope: 'ACTIVE'),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              TechnicianActivityCubit(TechnicianActivityApi())
+                ..loadOrders(scope: 'ACTIVE'),
+        ),
+        BlocProvider(
+          create: (_) =>
+              TechnicianWarrantyCubit(TechnicianWarrantyApi())..load(),
+        ),
+      ],
       child: const _TechnicianActivityView(),
     );
   }
@@ -44,7 +55,11 @@ class _TechnicianActivityViewState extends State<_TechnicianActivityView> {
   void _onSelectTab(String scope) {
     setState(() => _selectedScope = scope);
     _searchController.clear();
-    context.read<TechnicianActivityCubit>().loadOrders(scope: scope);
+    if (scope == 'WARRANTY') {
+      context.read<TechnicianWarrantyCubit>().load();
+    } else {
+      context.read<TechnicianActivityCubit>().loadOrders(scope: scope);
+    }
   }
 
   @override
@@ -83,6 +98,11 @@ class _TechnicianActivityViewState extends State<_TechnicianActivityView> {
                           label: 'technician.activity.tabs.completed'.tr(),
                           scope: 'COMPLETED',
                         ),
+                        const SizedBox(width: 8),
+                        _buildTabChip(
+                          label: 'technician.activity.tabs.warranty'.tr(),
+                          scope: 'WARRANTY',
+                        ),
                       ],
                     );
                   },
@@ -91,9 +111,15 @@ class _TechnicianActivityViewState extends State<_TechnicianActivityView> {
                 // Thanh tìm kiếm
                 TextField(
                   controller: _searchController,
-                  onChanged: (value) => context
-                      .read<TechnicianActivityCubit>()
-                      .searchOrders(value),
+                  onChanged: (value) {
+                    if (_selectedScope == 'WARRANTY') {
+                      context.read<TechnicianWarrantyCubit>().search(value);
+                    } else {
+                      context.read<TechnicianActivityCubit>().searchOrders(
+                        value,
+                      );
+                    }
+                  },
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textPrimary,
@@ -124,70 +150,71 @@ class _TechnicianActivityViewState extends State<_TechnicianActivityView> {
 
           // Danh sách đơn hàng
           Expanded(
-            child:
-                BlocBuilder<TechnicianActivityCubit, TechnicianActivityState>(
-                  builder: (context, state) {
-                    if (state is TechnicianActivityLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      );
-                    }
-                    if (state is TechnicianActivityError) {
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              state.message,
-                              style: const TextStyle(color: AppColors.error),
-                            ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () => context
-                                  .read<TechnicianActivityCubit>()
-                                  .loadOrders(scope: _selectedScope),
-                              child: Text('common.retry'.tr()),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    if (state is TechnicianActivityLoaded) {
-                      if (state.filteredOrders.isEmpty) {
-                        return Center(
-                          child: Text(
-                            'technician.activity.empty_orders'.tr(),
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
+            child: _selectedScope == 'WARRANTY'
+                ? const TechnicianWarrantyPage()
+                : BlocBuilder<TechnicianActivityCubit, TechnicianActivityState>(
+                    builder: (context, state) {
+                      if (state is TechnicianActivityLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
                           ),
                         );
                       }
-                      return RefreshIndicator(
-                        onRefresh: () => context
-                            .read<TechnicianActivityCubit>()
-                            .loadOrders(scope: _selectedScope),
-                        child: ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: state.filteredOrders.length,
-                          separatorBuilder: (_, __) =>
+                      if (state is TechnicianActivityError) {
+                        return Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                state.message,
+                                style: const TextStyle(color: AppColors.error),
+                              ),
                               const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            return _OrderCard(
-                              order: state.filteredOrders[index],
-                              onRefreshList: () => context
-                                  .read<TechnicianActivityCubit>()
-                                  .loadOrders(scope: _selectedScope),
-                            );
-                          },
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
+                              ElevatedButton(
+                                onPressed: () => context
+                                    .read<TechnicianActivityCubit>()
+                                    .loadOrders(scope: _selectedScope),
+                                child: Text('common.retry'.tr()),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      if (state is TechnicianActivityLoaded) {
+                        if (state.filteredOrders.isEmpty) {
+                          return Center(
+                            child: Text(
+                              'technician.activity.empty_orders'.tr(),
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          );
+                        }
+                        return RefreshIndicator(
+                          onRefresh: () => context
+                              .read<TechnicianActivityCubit>()
+                              .loadOrders(scope: _selectedScope),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: state.filteredOrders.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              return _OrderCard(
+                                order: state.filteredOrders[index],
+                                onRefreshList: () => context
+                                    .read<TechnicianActivityCubit>()
+                                    .loadOrders(scope: _selectedScope),
+                              );
+                            },
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
           ),
         ],
       ),

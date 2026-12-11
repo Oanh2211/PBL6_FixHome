@@ -14,12 +14,16 @@ class DeviceTypePage extends StatelessWidget {
   final int categoryId;
   final String categoryName;
   final Function(DeviceTypeModel)? onDeviceTap;
+  final int? initialDeviceId;
+  final String? initialDeviceName;
 
   const DeviceTypePage({
     super.key,
     required this.categoryId,
     required this.categoryName,
     this.onDeviceTap,
+    this.initialDeviceId,
+    this.initialDeviceName,
   });
 
   @override
@@ -32,6 +36,8 @@ class DeviceTypePage extends StatelessWidget {
         categoryId: categoryId,
         categoryName: categoryName,
         onDeviceTap: onDeviceTap,
+        initialDeviceId: initialDeviceId,
+        initialDeviceName: initialDeviceName,
       ),
     );
   }
@@ -41,11 +47,15 @@ class _DeviceTypeView extends StatefulWidget {
   final int categoryId;
   final String categoryName;
   final Function(DeviceTypeModel)? onDeviceTap;
+  final int? initialDeviceId;
+  final String? initialDeviceName;
 
   const _DeviceTypeView({
     required this.categoryId,
     required this.categoryName,
     this.onDeviceTap,
+    this.initialDeviceId,
+    this.initialDeviceName,
   });
 
   @override
@@ -56,6 +66,7 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
   final TextEditingController _searchController = TextEditingController();
 
   DeviceTypeModel? _selectedDevice;
+  bool _initialDeviceApplied = false;
 
   @override
   void dispose() {
@@ -200,6 +211,26 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
   // ================= DEVICE CONTENT =================
 
   Widget _buildDeviceContent(BuildContext context, DeviceTypeState state) {
+    if (!_initialDeviceApplied &&
+        state.status == DeviceTypeStatus.success &&
+        widget.initialDeviceId != null &&
+        state.devices.isNotEmpty) {
+      DeviceTypeModel? initialDevice;
+      for (final device in state.devices) {
+        if (device.id == widget.initialDeviceId) {
+          initialDevice = device;
+          break;
+        }
+      }
+      if (initialDevice != null) {
+        _initialDeviceApplied = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() => _selectedDevice = initialDevice);
+        });
+      }
+    }
+
     if (state.status == DeviceTypeStatus.loading && state.devices.isEmpty) {
       return const SliverFillRemaining(
         hasScrollBody: false,
