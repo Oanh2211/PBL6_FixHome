@@ -1,5 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:fixhome/features/technician/account/wallet/api/technician_wallet_api.dart';
+import 'package:fixhome/features/technician/account/wallet/page/wallet_format.dart';
 import 'package:fixhome/features/technician/home/activities_status/api/technician_availability_api.dart';
 import 'package:fixhome/features/technician/home/activities_status/cubit/technician_availability_cubit.dart';
 import 'package:fixhome/features/technician/home/activities_status/cubit/technician_availability_state.dart';
@@ -463,6 +466,43 @@ class _CompletedProfileView extends StatefulWidget {
 
 class _CompletedProfileViewState extends State<_CompletedProfileView> {
   int selectedFilter = 0;
+  final TechnicianWalletApi _walletApi = TechnicianWalletApi();
+  double? _walletBalance;
+  bool _isWalletLoading = true;
+  bool _walletLoadFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWalletBalance();
+  }
+
+  Future<void> _loadWalletBalance() async {
+    setState(() {
+      _isWalletLoading = true;
+      _walletLoadFailed = false;
+    });
+    try {
+      final wallet = await _walletApi.getWallet();
+      if (!mounted) return;
+      setState(() {
+        _walletBalance = wallet.availableBalance;
+        _isWalletLoading = false;
+      });
+    } on DioException {
+      if (!mounted) return;
+      setState(() {
+        _isWalletLoading = false;
+        _walletLoadFailed = true;
+      });
+    } on FormatException {
+      if (!mounted) return;
+      setState(() {
+        _isWalletLoading = false;
+        _walletLoadFailed = true;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -505,20 +545,37 @@ class _CompletedProfileViewState extends State<_CompletedProfileView> {
                   ),
                   const SizedBox(width: 7),
                   Text(
-                    'technician.home_page.week_income'.tr(),
+                    'technician.account.wallet.available_balance'.tr(),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                '5.850.000 đ',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
+              if (_isWalletLoading)
+                const SizedBox(
+                  height: 32,
+                  width: 32,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
+              else if (_walletLoadFailed)
+                TextButton.icon(
+                  onPressed: _loadWalletBalance,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text('common.retry'.tr()),
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
+                )
+              else
+                Text(
+                  formatWalletMoney(context, _walletBalance!),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

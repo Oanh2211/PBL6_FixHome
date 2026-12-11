@@ -9,6 +9,7 @@ import 'package:fixhome/features/customer/activity/page/quote_detail_page.dart';
 import 'package:fixhome/features/customer/activity/page/repair_report_page.dart';
 import 'package:fixhome/features/customer/activity/page/tracking_map_card.dart';
 import 'package:fixhome/features/customer/chat/page/chat_page.dart';
+import 'package:fixhome/features/customer/account/complaint/page/create_complaint_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/order_tracking_cubit.dart';
@@ -533,6 +534,42 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                       ),
                     ],
                     if (order.status.toUpperCase() == 'COMPLETED') ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CreateComplaintPage(
+                                  orderId: order.id,
+                                  orderCode: order.orderCode,
+                                ),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(color: AppColors.error),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.report_problem_outlined,
+                            size: 19,
+                          ),
+                          label: Text(
+                            'customer.complaint.create_title'.tr(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 10),
                       SizedBox(
                         width: double.infinity,

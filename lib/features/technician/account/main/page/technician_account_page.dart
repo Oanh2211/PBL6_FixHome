@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/technician/account/change_password/page/change_password_page.dart';
 import 'package:fixhome/features/technician/account/bank_account/page/technician_bank_accounts_page.dart';
+import 'package:fixhome/features/technician/account/wallet/page/technician_wallet_page.dart';
 
 import 'package:fixhome/features/technician/account/main/api/technician_account_api.dart';
 import 'package:fixhome/features/technician/account/main/cubit/technician_account_cubit.dart';
@@ -181,37 +182,7 @@ class _TechnicianAccountView extends StatelessWidget {
 
                       const SizedBox(height: 12),
 
-                      // VÍ VÀ TÀI CHÍNH
-                      _buildSection(
-                        title: 'technician.account.finance'.tr(),
-                        trailing: _buildTextButton(
-                          'technician.account.detail'.tr(),
-                          () {},
-                        ),
-                        children: [
-                          _buildWalletBalance(),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildActionButton(
-                                  icon: Icons.receipt_long_outlined,
-                                  title: 'technician.account.history'.tr(),
-                                  onTap: () {},
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _buildActionButton(
-                                  icon: Icons.account_balance_wallet_outlined,
-                                  title: 'technician.account.withdraw'.tr(),
-                                  onTap: () {},
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                      _buildFinanceWalletSection(context),
 
                       const SizedBox(height: 12),
 
@@ -468,7 +439,6 @@ class _TechnicianAccountView extends StatelessWidget {
   Widget _buildSection({
     required String title,
     required List<Widget> children,
-    Widget? trailing,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -491,7 +461,6 @@ class _TechnicianAccountView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null) trailing,
             ],
           ),
           const SizedBox(height: 10),
@@ -503,84 +472,72 @@ class _TechnicianAccountView extends StatelessWidget {
 
   // ================= WALLET =================
 
-  Widget _buildWalletBalance() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F3FF),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Text(
-            'technician.account.current_balance'.tr(),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-          const SizedBox(height: 3),
-          const Text(
-            '1.000.000đ',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
+  void _openWallet(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const TechnicianWalletPage()),
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String title,
-    VoidCallback? onTap,
-  }) {
-    return Material(
-      color: AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildFinanceWalletSection(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Icon(icon, size: 15, color: AppColors.textSecondary),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+              const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: AppColors.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'technician.account.finance'.tr(),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextButton(String title, VoidCallback? onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.primary,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: SizedBox(
+              height: 44,
+              child: ElevatedButton(
+                onPressed: () => _openWallet(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.surface,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  'technician.account.wallet.open_wallet'.tr(),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
