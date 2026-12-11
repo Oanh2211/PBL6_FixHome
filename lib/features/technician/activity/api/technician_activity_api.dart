@@ -145,6 +145,17 @@ class TechnicianActivityApi {
     return _parseOrderWithCache(response.data);
   }
 
+  Future<TechnicianOrderModel> cancelOrder(
+    int orderId, {
+    required String reason,
+  }) async {
+    final response = await _dio.post(
+      '/technician/repair-orders/$orderId/cancel',
+      data: {'reason': reason},
+    );
+    return _parseOrderWithCache(response.data);
+  }
+
   /// 6. PUT /technician/repair-orders/{orderId}/quote (Gửi chốt giá sau kiểm tra)
   Future<void> submitFinalQuote(
     int orderId,

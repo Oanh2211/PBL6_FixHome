@@ -56,7 +56,9 @@ class _NewQuotesContent extends StatelessWidget {
 
         // Đã tải dữ liệu
         if (state is TechnicianQuoteLoaded) {
-          final quotes = state.quotes;
+          final quotes = state.quotes
+              .where((quote) => quote.isWaitingForTechnicianResponse)
+              .toList(growable: false);
 
           // Không có yêu cầu
           if (quotes.isEmpty) {

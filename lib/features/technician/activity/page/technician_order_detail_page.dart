@@ -28,6 +28,107 @@ class TechnicianOrderDetailPage extends StatelessWidget {
 class _TechnicianOrderDetailView extends StatelessWidget {
   const _TechnicianOrderDetailView();
 
+  Future<void> _showCancelDialog(BuildContext context) async {
+    final reasonController = TextEditingController();
+    var reasonRequired = false;
+    String? reason;
+    try {
+      reason = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: Text(
+              'technician.activity.detail.cancel_confirm_title'.tr(),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'technician.activity.detail.cancel_confirm_message'.tr(),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: reasonController,
+                    autofocus: true,
+                    minLines: 3,
+                    maxLines: 5,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: 'technician.activity.detail.cancel_reason'
+                          .tr(),
+                      hintText: 'technician.activity.detail.cancel_reason_hint'
+                          .tr(),
+                      errorText: reasonRequired
+                          ? 'technician.activity.detail.cancel_reason_required'
+                                .tr()
+                          : null,
+                      filled: true,
+                      fillColor: AppColors.background,
+                      border: const OutlineInputBorder(),
+                      alignLabelWithHint: true,
+                    ),
+                    onChanged: (value) {
+                      if (reasonRequired && value.trim().isNotEmpty) {
+                        setDialogState(() => reasonRequired = false);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(
+                  'common.cancel'.tr(),
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  final value = reasonController.text.trim();
+                  if (value.isEmpty) {
+                    setDialogState(() => reasonRequired = true);
+                    return;
+                  }
+                  Navigator.pop(dialogContext, value);
+                },
+                child: Text(
+                  'technician.activity.detail.cancel_confirm_action'.tr(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      reasonController.dispose();
+    }
+
+    if (reason == null || !context.mounted) return;
+    final cancelled = await context
+        .read<TechnicianOrderDetailCubit>()
+        .cancelOrder(reason: reason);
+    if (cancelled && context.mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
   int _getCurrentStep(OrderDetailLoaded loaded) {
     if (loaded.isCompletedLocally ||
         loaded.order.status == 'COMPLETED' ||
@@ -116,6 +217,8 @@ class _TechnicianOrderDetailView extends StatelessWidget {
         final loaded = state as OrderDetailLoaded;
         final order = loaded.order;
         final activeStep = _getCurrentStep(loaded);
+        final canCancel =
+            !loaded.isQuoteSubmitted && order.canBeCancelledByTechnician;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -200,16 +303,16 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      // Nút Huỷ đơn (ẩn sau khi đã gửi chốt giá)
-                      if (!loaded.isQuoteSubmitted &&
-                          order.status != 'PENDING_ACCEPTANCE') ...[
+                      if (canCancel) ...[
                         Expanded(
                           flex: 2,
                           child: OutlinedButton(
-                            onPressed: loaded.isUpdating ? null : () {},
+                            onPressed: loaded.isUpdating
+                                ? null
+                                : () => _showCancelDialog(context),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              side: const BorderSide(color: AppColors.border),
+                              foregroundColor: AppColors.error,
+                              side: const BorderSide(color: AppColors.error),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -530,7 +633,7 @@ class _TechnicianOrderDetailView extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: order.issueMedia.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final media = order.issueMedia[index];
                   return GestureDetector(

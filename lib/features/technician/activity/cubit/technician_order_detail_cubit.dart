@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:fixhome/features/technician/activity/api/technician_activity_api.dart';
 import 'package:fixhome/features/technician/activity/api/technician_location_tracking_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -207,6 +208,68 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
         ),
       );
     }
+  }
+
+  Future<bool> cancelOrder({required String reason}) async {
+    final currentState = state;
+    if (currentState is! OrderDetailLoaded) return false;
+    final order = currentState.order;
+    if (!order.canBeCancelledByTechnician || currentState.isQuoteSubmitted) {
+      emit(
+        currentState.copyWith(
+          actionErrorMessage: 'technician.activity.detail.cancel_not_allowed',
+        ),
+      );
+      return false;
+    }
+
+    emit(currentState.copyWith(isUpdating: true));
+    try {
+      final updated = await _api.cancelOrder(order.id, reason: reason);
+      if (order.status == 'TRAVELLING') {
+        await TechnicianLocationTrackingService.instance.stop();
+      }
+      emit(
+        currentState.copyWith(
+          order: updated.copyWith(
+            status: 'CANCELLED',
+            categoryName: order.categoryName,
+            deviceName: order.deviceName,
+            deviceIconUrl: order.deviceIconUrl,
+          ),
+          isUpdating: false,
+          actionSuccessMessage: 'technician.activity.detail.cancel_success',
+        ),
+      );
+      return true;
+    } catch (error) {
+      emit(
+        currentState.copyWith(
+          isUpdating: false,
+          actionErrorMessage: _apiErrorMessage(error),
+        ),
+      );
+      return false;
+    }
+  }
+
+  String _apiErrorMessage(Object error) {
+    if (error is DioException && error.response != null) {
+      final response = error.response!;
+      final data = response.data;
+      String? detail;
+      if (data is Map) {
+        detail =
+            data['message']?.toString() ??
+            data['detail']?.toString() ??
+            data['error']?.toString();
+      } else if (data is String && data.trim().isNotEmpty) {
+        detail = data.trim();
+      }
+      final status = 'HTTP ${response.statusCode}';
+      return detail == null || detail.isEmpty ? status : '$status: $detail';
+    }
+    return error.toString();
   }
 
   /// Chuyển trạng thái các bước đầu: TECHNICIAN_SELECTED -> TRAVELLING -> ARRIVED -> REPAIRING

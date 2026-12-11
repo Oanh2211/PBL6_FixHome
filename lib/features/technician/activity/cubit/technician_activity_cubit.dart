@@ -40,11 +40,28 @@ class TechnicianActivityCubit extends Cubit<TechnicianActivityState> {
     if (scope != null) _currentScope = scope;
     emit(TechnicianActivityLoading());
     try {
-      _allOrders = await _api.getAssignedOrders(scope: _currentScope);
+      final orders = await _api.getAssignedOrders(scope: _currentScope);
+      _allOrders = _filterOrdersByScope(orders, _currentScope);
       _applySearchAndEmit();
     } catch (e) {
       emit(TechnicianActivityError(e.toString()));
     }
+  }
+
+  List<TechnicianOrderModel> _filterOrdersByScope(
+    List<TechnicianOrderModel> orders,
+    String scope,
+  ) {
+    final requiredStatus = switch (scope) {
+      'CANCELLED' => 'CANCELLED',
+      'COMPLETED' => 'COMPLETED',
+      _ => null,
+    };
+    if (requiredStatus == null) return orders;
+
+    return orders
+        .where((order) => order.status.toUpperCase() == requiredStatus)
+        .toList();
   }
 
   void searchOrders(String query) {
