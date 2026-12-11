@@ -162,7 +162,7 @@ class _AccountView extends StatelessWidget {
                       icon: Icons.support_agent_outlined,
                       color: const Color(0xFF1687A7),
                       background: paleGreen,
-                      title: 'customer.account.support'.tr(),
+                      title: 'customer.support_ticket.menu_title'.tr(),
                       subtitle: 'customer.support_ticket.account_desc'.tr(),
                       onTap: () => Navigator.push(
                         context,

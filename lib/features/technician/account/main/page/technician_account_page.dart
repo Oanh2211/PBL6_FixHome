@@ -10,6 +10,7 @@ import 'package:fixhome/features/technician/account/main/cubit/technician_accoun
 
 import 'package:fixhome/features/technician/account/profile/page/technician_profile_page.dart';
 import 'package:fixhome/features/technician/account/specialties/page/technician_specialty_page.dart';
+import 'package:fixhome/features/technician/account/support/page/technician_support_list_page.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -265,9 +266,19 @@ class _TechnicianAccountView extends StatelessWidget {
                         children: [
                           _buildMenuItem(
                             icon: Icons.support_agent_outlined,
-                            title: 'technician.account.support'.tr(),
-                            subtitle: 'technician.account.support_desc'.tr(),
-                            onTap: () {},
+                            title:
+                                'technician.account.support_ticket.menu_title'
+                                    .tr(),
+                            subtitle:
+                                'technician.account.support_ticket.account_desc'
+                                    .tr(),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const TechnicianSupportListPage(),
+                              ),
+                            ),
                           ),
                           _buildMenuItem(
                             icon: Icons.policy_outlined,

@@ -56,6 +56,10 @@ class TechnicianOrderModel {
   final int warrantyDurationDays;
   final bool isQuoteSubmitted;
 
+  bool get canBeCancelledByTechnician =>
+      repairStartedAt == null &&
+      const {'TECHNICIAN_SELECTED', 'TRAVELLING', 'ARRIVED'}.contains(status);
+
   TechnicianOrderModel({
     required this.id,
     required this.orderCode,

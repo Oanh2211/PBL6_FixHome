@@ -59,6 +59,9 @@ class TechnicianQuoteModel {
   final String deviceName;
   final List<int> mediaIds;
 
+  bool get isWaitingForTechnicianResponse =>
+      const {'PENDING', 'INVITED', 'NEW'}.contains(status.trim().toUpperCase());
+
   TechnicianQuoteModel({
     required this.quoteId,
     required this.orderId,
