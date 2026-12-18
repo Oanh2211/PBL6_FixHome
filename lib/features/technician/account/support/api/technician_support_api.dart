@@ -9,8 +9,8 @@ import 'package:fixhome/features/technician/home/register_profile/api/media_uplo
 import '../model/technician_support_ticket_model.dart';
 
 class TechnicianSupportApi {
-  static const String requestType = 'SUPPORT';
-  static const String defaultCategory = 'WALLET_ESCROW';
+  static const String defaultRequestType = 'SUPPORT';
+  static const String defaultCategory = 'CUSTOMER_ISSUE';
 
   final Dio _dio;
   final TechnicianActivityApi _activityApi;
@@ -57,6 +57,8 @@ class TechnicianSupportApi {
   Future<TechnicianSupportTicketModel> createTicket({
     required String subject,
     required String content,
+    String requestType = defaultRequestType,
+    String category = defaultCategory,
     int? orderId,
     List<int> mediaIds = const [],
   }) async {
@@ -64,7 +66,7 @@ class TechnicianSupportApi {
       '/technician/support-tickets',
       data: {
         'request_type': requestType,
-        'category': defaultCategory,
+        'category': category,
         'subject': subject,
         'content': content,
         'order_id': ?orderId,

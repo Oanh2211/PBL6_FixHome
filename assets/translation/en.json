@@ -190,7 +190,12 @@
       "category": "Category",
       "request_type": "Request type",
       "categories": {
-        "WALLET_ESCROW": "Escrow wallet"
+        "WALLET_PAYMENT": "Wallet payment",
+        "LOCATION_GPS": "Location/GPS",
+        "NOTIFICATION": "Notifications",
+        "LOGIN_OTP": "Login/OTP",
+        "PRODUCT_FEEDBACK": "Product feedback",
+        "OTHER": "Other"
       },
       "order_label": "Related order (optional)",
       "select_order": "Select an order",
@@ -316,6 +321,8 @@
       "search_hint": "Search for a device",
       "title": "Select the device that needs repair",
       "empty": "There are no devices in this category.",
+      "not_found": "We couldn't find this device in the system.",
+      "request_new_device": "Request service for a new device",
       "load_error": "Unable to load the device list. Please try again.",
       "not_selected": "No device selected",
       "change": "Deselect",
@@ -391,6 +398,32 @@
       "note_title": "Notes for the Technician",
       "note_hint": "Describe the device condition or any additional requests..."
     },
+    "new_device": {
+      "details_title": "Describe the new device",
+      "device_name": "Common name of the device",
+      "device_name_hint": "Enter the device name",
+      "device_name_required": "Please enter the device name",
+      "media_title": "Device photos and videos (optional)",
+      "issue_title": "Describe the issue",
+      "schedule_contact_title": "Schedule and contact details",
+      "contact_name_hint": "Enter the contact name",
+      "contact_phone_hint": "Enter the contact phone number",
+      "confirm_title": "Confirm new device request",
+      "pending_notice": "This request will be reviewed before a repair order can be created.",
+      "submit": "Send new device request",
+      "submitting": "Sending request...",
+      "submit_error": "Unable to send the request. Please try again.",
+      "media_count": "{} attachments",
+      "detail_title": "New device request",
+      "detail_error": "Unable to load this request. Please try again.",
+      "status_title": "Request status",
+      "status_pending": "Awaiting operations staff approval",
+      "status_approved": "Approved, repair order created",
+      "status_rejected": "Rejected",
+      "rejection_reason": "Reason",
+      "request_number": "Request #{}",
+      "approved_order": "Repair order #{} created"
+    },
     "find_technician": {
       "title": "Find Technician",
       "order_detail": "Order details",
@@ -455,6 +488,8 @@
       "chat_technician": "Message Tech",
       "track_order": "Track Order",
       "no_orders_found": "No repair orders found",
+      "filter_new_device": "New device",
+      "no_new_device_requests": "No new device requests",
       "finding_technician": "Finding a suitable technician...",
       "default_category": "REPAIR SERVICE",
       "status": {
@@ -995,12 +1030,17 @@
         "category_label": "Issue category",
         "category": "Category",
         "categories": {
-          "WALLET_ESCROW": "Technician wallet & escrow"
+          "CUSTOMER_ISSUE": "Customer issue",
+          "WALLET_ESCROW": "Technician wallet & escrow",
+          "PROFILE_ACCOUNT": "Profile account",
+          "APP_ISSUE": "App issue",
+          "OTHER": "Other"
         },
         "wallet_desc": "Withdrawal, bonus, compliance, and commission balance issues",
         "request_type": "Request type",
         "request_types": {
-          "SUPPORT": "Support request"
+          "SUPPORT": "Support",
+          "COMPLAINT": "Complaint"
         },
         "order_label": "Related order",
         "select_order": "Select an order",

@@ -120,289 +120,205 @@ class LoginView extends StatelessWidget {
             centerTitle: true,
           ),
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24.0,
-                vertical: 12.0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 30),
-
-                  // Tiêu đề đăng nhập
-                  Center(
-                    child: Text(
-                      'login.title'.tr(),
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 12.0,
                     ),
-                  ),
-                  const SizedBox(height: 35),
-
-                  // Email
-                  _buildFieldLabel('login.email.label'.tr()),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('login_email_field'),
-                    controller: _emailController,
-                    enabled: !isLoading,
-                    decoration: _buildInputDecoration(
-                      hintText: 'login.email.hint'.tr(),
-                      suffixIcon: const Icon(
-                        Icons.email,
-                        size: 20,
-                        color: AppColors.textHint,
-                      ),
-                      errorText: state.errorEmail.isNotEmpty
-                          ? state.errorEmail
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Mật khẩu
-                  _buildFieldLabel('login.password.label'.tr()),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('login_password_field'),
-                    controller: _passwordController,
-                    enabled: !isLoading,
-                    obscureText: state.touchHiden,
-                    decoration: _buildInputDecoration(
-                      hintText: 'login.password.hint'.tr(),
-                      prefixIcon: const Icon(
-                        Icons.lock_outline,
-                        size: 20,
-                        color: AppColors.textHint,
-                      ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          state.touchHiden
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          size: 20,
-                          color: AppColors.textHint,
-                        ),
-                        onPressed: () {
-                          context.read<LoginCubit>().touchIconHiden();
-                        },
-                      ),
-                      errorText: state.errorPassword.isNotEmpty
-                          ? state.errorPassword
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-
-                  // Ghi nhớ đăng nhập và quên mật khẩu
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: Checkbox(
-                              value: state.touchRemember,
-                              activeColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              side: const BorderSide(
-                                color: AppColors.divider,
-                                width: 1.5,
-                              ),
-                              onChanged: isLoading
-                                  ? null
-                                  : (val) {
-                                      context
-                                          .read<LoginCubit>()
-                                          .touchIconRemember();
-                                    },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'login.remember'.tr(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Tiêu đề đăng nhập
+                        Center(
+                          child: Text(
+                            'login.title'.tr(),
                             style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
                             ),
                           ),
-                        ],
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pushReplacementNamed(
-                          context,
-                          '/forgot-password',
                         ),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          'login.forgot_password'.tr(),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(height: 35),
+
+                        // Email
+                        _buildFieldLabel('login.email.label'.tr()),
+                        const SizedBox(height: 8),
+                        TextField(
+                          key: const Key('login_email_field'),
+                          controller: _emailController,
+                          enabled: !isLoading,
+                          decoration: _buildInputDecoration(
+                            hintText: 'login.email.hint'.tr(),
+                            suffixIcon: const Icon(
+                              Icons.email,
+                              size: 20,
+                              color: AppColors.textHint,
+                            ),
+                            errorText: state.errorEmail.isNotEmpty
+                                ? state.errorEmail
+                                : null,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
+                        const SizedBox(height: 20),
 
-                  // Nút đăng nhập
-                  ElevatedButton(
-                    key: const Key('login_button'),
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                            FocusScope.of(context).unfocus();
-
-                            context.read<LoginCubit>().login(
-                              _emailController.text,
-                              _passwordController.text,
-                            );
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.surface,
-                      minimumSize: const Size(double.infinity, 52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: AppColors.surface,
+                        // Mật khẩu
+                        _buildFieldLabel('login.password.label'.tr()),
+                        const SizedBox(height: 8),
+                        TextField(
+                          key: const Key('login_password_field'),
+                          controller: _passwordController,
+                          enabled: !isLoading,
+                          obscureText: state.touchHiden,
+                          decoration: _buildInputDecoration(
+                            hintText: 'login.password.hint'.tr(),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              size: 20,
+                              color: AppColors.textHint,
                             ),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'login.button'.tr(),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                state.touchHiden
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                size: 20,
+                                color: AppColors.textHint,
+                              ),
+                              onPressed: () {
+                                context.read<LoginCubit>().touchIconHiden();
+                              },
+                            ),
+                            errorText: state.errorPassword.isNotEmpty
+                                ? state.errorPassword
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+
+                        // Quên mật khẩu
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.pushReplacementNamed(
+                                context,
+                                '/forgot-password',
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                'login.forgot_password'.tr(),
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.arrow_forward, size: 20),
-                            ],
-                          ),
-                  ),
-                  const SizedBox(height: 36),
-
-                  // Đăng nhập nhanh
-                  Row(
-                    children: [
-                      const Expanded(child: Divider(color: AppColors.border)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                        child: Text(
-                          'login.or_quick_login'.tr(),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      const Expanded(child: Divider(color: AppColors.border)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Nút Google
-                  OutlinedButton(
-                    onPressed: isLoading ? null : () {},
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.network(
-                          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png',
-                          height: 20,
-                          width: 20,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.g_mobiledata, size: 24),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'login.google'.tr(),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Chuyển sang trang đăng ký
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          'login.no_account'.tr(),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => Navigator.pushReplacementNamed(
-                          context,
-                          '/register',
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              'login.register_now'.tr(),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Icon(
-                              Icons.chevron_right,
-                              size: 18,
-                              color: AppColors.primary,
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+
+                        // Nút đăng nhập
+                        ElevatedButton(
+                          key: const Key('login_button'),
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  FocusScope.of(context).unfocus();
+
+                                  context.read<LoginCubit>().login(
+                                    _emailController.text,
+                                    _passwordController.text,
+                                  );
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.surface,
+                            minimumSize: const Size(double.infinity, 52),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.surface,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'login.button'.tr(),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.arrow_forward, size: 20),
+                                  ],
+                                ),
+                        ),
+                        const SizedBox(height: 32),
+
+                        // Chuyển sang trang đăng ký
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'login.no_account'.tr(),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Navigator.pushReplacementNamed(
+                                context,
+                                '/register',
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    'login.register_now'.tr(),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.chevron_right,
+                                    size: 18,
+                                    color: AppColors.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                ],
+                ),
               ),
             ),
           ),

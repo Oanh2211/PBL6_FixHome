@@ -1,6 +1,5 @@
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/home/booking/cubit/booking_cubit.dart';
-import 'package:fixhome/features/customer/home/booking/cubit/booking_state.dart';
 import 'package:fixhome/features/customer/home/booking/pages/widget/booking_step_indicator.dart';
 import 'package:fixhome/features/customer/home/booking/pages/booking_time_note_page.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -16,6 +15,7 @@ class BookingLocationPage extends StatefulWidget {
   final int deviceTypeId;
   final String categoryName;
   final String deviceName;
+  final Widget Function()? nextPageBuilder;
 
   const BookingLocationPage({
     super.key,
@@ -23,6 +23,7 @@ class BookingLocationPage extends StatefulWidget {
     required this.deviceTypeId,
     required this.categoryName,
     required this.deviceName,
+    this.nextPageBuilder,
   });
 
   @override
@@ -466,12 +467,14 @@ class _BookingLocationPageState extends State<BookingLocationPage> {
       MaterialPageRoute(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: BookingTimeNotePage(
-            categoryId: widget.categoryId,
-            deviceTypeId: widget.deviceTypeId,
-            categoryName: widget.categoryName,
-            deviceName: widget.deviceName,
-          ),
+          child:
+              widget.nextPageBuilder?.call() ??
+              BookingTimeNotePage(
+                categoryId: widget.categoryId,
+                deviceTypeId: widget.deviceTypeId,
+                categoryName: widget.categoryName,
+                deviceName: widget.deviceName,
+              ),
         ),
       ),
     );

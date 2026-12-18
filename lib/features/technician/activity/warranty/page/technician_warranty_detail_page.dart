@@ -140,6 +140,8 @@ class _TechnicianWarrantyDetailPageState
   }
 
   Future<void> _openSchedule() async {
+    if (_request.customerConfirmedAt != null) return;
+
     final completed = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -292,7 +294,9 @@ class _TechnicianWarrantyDetailPageState
       children: [
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: _openSchedule,
+            onPressed: _request.customerConfirmedAt != null
+                ? null
+                : _openSchedule,
             icon: const Icon(Icons.calendar_month_outlined),
             label: Text('technician.activity.warranty.schedule'.tr()),
             style: OutlinedButton.styleFrom(

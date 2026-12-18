@@ -7,6 +7,8 @@ import 'package:fixhome/features/customer/activity/warranty/model/warranty_reque
 import 'package:fixhome/features/customer/activity/warranty/page/create_warranty_page.dart';
 import 'package:fixhome/features/customer/activity/warranty/page/order_warranty_list_sheet.dart';
 import 'package:fixhome/features/customer/activity/warranty/page/warranty_tracking_page.dart';
+import 'package:fixhome/features/customer/home/booking_newdevice/model/new_device_request_model.dart';
+import 'package:fixhome/features/customer/home/booking_newdevice/page/new_device_request_detail_page.dart';
 import 'package:fixhome/features/customer/chat/page/chat_page.dart';
 import 'package:fixhome/features/customer/home/find_technician/page/view_quote_page.dart';
 import 'package:flutter/material.dart';
@@ -91,7 +93,9 @@ class _CustomerActivityView extends StatelessWidget {
                       Expanded(
                         child: _TabButton(
                           title: 'customer.activity.in_progress_tab'.tr(),
-                          count: state.activeOrders.length,
+                          count:
+                              state.activeOrders.length +
+                              state.newDeviceRequests.length,
                           isSelected: state.selectedTabIndex == 0,
                           onTap: () =>
                               context.read<ActivityCubit>().switchTab(0),
@@ -145,13 +149,40 @@ class _CustomerActivityView extends StatelessWidget {
   }
 
   Widget _buildActiveOrdersTab(BuildContext context, ActivityLoaded state) {
-    final orders = state.activeOrders;
+    final orders = state.activeRequestFilter == 1
+        ? const <RepairOrderModel>[]
+        : state.activeOrders;
+    final requests = state.newDeviceRequests;
+    final hasContent = orders.isNotEmpty || requests.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              _ActiveRequestFilterChip(
+                title: 'customer.activity.filter_all'.tr(),
+                count:
+                    state.activeOrders.length + state.newDeviceRequests.length,
+                selected: state.activeRequestFilter == 0,
+                onTap: () =>
+                    context.read<ActivityCubit>().switchActiveRequestFilter(0),
+              ),
+              _ActiveRequestFilterChip(
+                title: 'customer.activity.filter_new_device'.tr(),
+                count: state.newDeviceRequests.length,
+                selected: state.activeRequestFilter == 1,
+                onTap: () =>
+                    context.read<ActivityCubit>().switchActiveRequestFilter(1),
+              ),
+            ],
+          ),
+        ),
         if (orders.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
               children: [
                 Container(
@@ -178,14 +209,17 @@ class _CustomerActivityView extends StatelessWidget {
           child: RefreshIndicator(
             color: AppColors.primary,
             onRefresh: () => context.read<ActivityCubit>().loadOrders(),
-            child: orders.isEmpty
+            child: !hasContent
                 ? ListView(
                     children: [
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.45,
                         child: Center(
                           child: Text(
-                            'customer.activity.no_orders_found'.tr(),
+                            state.activeRequestFilter == 1
+                                ? 'customer.activity.no_new_device_requests'
+                                      .tr()
+                                : 'customer.activity.no_orders_found'.tr(),
                             style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 14,
@@ -197,13 +231,21 @@ class _CustomerActivityView extends StatelessWidget {
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    itemCount: orders.length,
+                    itemCount: orders.length + requests.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
-                      final order = orders[index];
-                      return _OrderActivityCard(
-                        order: order,
-                        statusLabel: _getStatusLabel(order.status),
+                      if (index < orders.length) {
+                        final order = orders[index];
+                        return _OrderActivityCard(
+                          order: order,
+                          statusLabel: _getStatusLabel(order.status),
+                        );
+                      }
+                      return _NewDeviceRequestCard(
+                        request: requests[index - orders.length],
+                        statusLabel: _getNewDeviceStatusLabel(
+                          requests[index - orders.length].status,
+                        ),
                       );
                     },
                   ),
@@ -211,6 +253,16 @@ class _CustomerActivityView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _getNewDeviceStatusLabel(String status) {
+    final normalized = status.toUpperCase();
+    final key = switch (normalized) {
+      'APPROVED' => 'customer.new_device.status_approved',
+      'REJECTED' => 'customer.new_device.status_rejected',
+      _ => 'customer.new_device.status_pending',
+    };
+    return key.tr();
   }
 
   Widget _buildCompletedHistoryTab(BuildContext context, ActivityLoaded state) {
@@ -371,6 +423,190 @@ class _CustomerActivityView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ActiveRequestFilterChip extends StatelessWidget {
+  final String title;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ActiveRequestFilterChip({
+    required this.title,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text('$title ($count)'),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: AppColors.primary.withValues(alpha: 0.12),
+      backgroundColor: AppColors.surface,
+      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+      labelStyle: TextStyle(
+        color: selected ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
+  }
+}
+
+class _NewDeviceRequestCard extends StatelessWidget {
+  final NewDeviceRequestModel request;
+  final String statusLabel;
+
+  const _NewDeviceRequestCard({
+    required this.request,
+    required this.statusLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedStatus = request.status.toUpperCase();
+    final isApproved = normalizedStatus == 'APPROVED';
+    final isRejected = normalizedStatus == 'REJECTED';
+    final statusColor = isApproved
+        ? AppColors.success
+        : isRejected
+        ? AppColors.error
+        : AppColors.primary;
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => NewDeviceRequestDetailPage(requestId: request.id),
+            ),
+          );
+          if (context.mounted) {
+            await context.read<ActivityCubit>().loadOrders();
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.devices_other_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          request.deviceName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'customer.new_device.request_number'.tr(
+                            args: ['${request.id}'],
+                          ),
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                request.issueDescription,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  statusLabel,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (isRejected &&
+                  (request.rejectionReason?.trim().isNotEmpty ?? false)) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '${'customer.new_device.rejection_reason'.tr()}: '
+                  '${request.rejectionReason}',
+                  style: const TextStyle(color: AppColors.error, fontSize: 12),
+                ),
+              ],
+              if (request.orderId != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'customer.new_device.approved_order'.tr(
+                    args: ['${request.orderId}'],
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.success,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

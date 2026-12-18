@@ -157,7 +157,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 30),
                       _buildFormPanel(child: _buildStep2(context, state)),
                       const SizedBox(height: 10),
-                      _buildSocialLoginAndFooter(context),
+                      _buildLoginFooter(context),
                     ],
 
                     if (state.currentStep == 3) ...[
@@ -874,74 +874,6 @@ class _RegisterPageState extends State<RegisterPage> {
             errorText: errorText,
           ),
         ),
-      ],
-    );
-  }
-
-  // ==================== SOCIAL LOGIN & FOOTER ====================
-
-  Widget _buildSocialLoginAndFooter(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Expanded(child: Divider(color: AppColors.border)),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Text(
-                'register.social_register'.tr(),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-
-            const Expanded(child: Divider(color: AppColors.border)),
-          ],
-        ),
-
-        const SizedBox(height: 12),
-
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 38),
-            side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-            ),
-            backgroundColor: AppColors.surface,
-          ),
-          onPressed: () {},
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'G',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF4285F4),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              Text(
-                'common.google'.tr(),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        _buildLoginFooter(context),
       ],
     );
   }

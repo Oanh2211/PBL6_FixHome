@@ -9,7 +9,7 @@ import 'package:fixhome/features/customer/home/booking/models/media_model.dart';
 import '../model/support_ticket_model.dart';
 
 class SupportApi {
-  static const String defaultCategory = 'WALLET_ESCROW';
+  static const String defaultCategory = 'WALLET_PAYMENT';
 
   final Dio _dio;
   final BookingMediaApi _mediaApi;
@@ -42,13 +42,14 @@ class SupportApi {
   Future<SupportTicketModel> createTicket({
     required String subject,
     required String content,
+    String category = defaultCategory,
     int? orderId,
     List<int> mediaIds = const [],
   }) async {
     final response = await _dio.post(
       '/customer/support-tickets',
       data: {
-        'category': defaultCategory,
+        'category': category,
         'subject': subject,
         'content': content,
         'order_id': ?orderId,
