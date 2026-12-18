@@ -16,8 +16,16 @@ class MediaModel {
   });
 
   factory MediaModel.fromJson(Map<String, dynamic> json) {
+    final rawId = json['media_id'] ?? json['id'];
+    final mediaId = rawId is num
+        ? rawId.toInt()
+        : int.tryParse(rawId?.toString() ?? '');
+    if (mediaId == null || mediaId <= 0) {
+      throw const FormatException('Invalid media_id in media response');
+    }
+
     return MediaModel(
-      id: (json['media_id'] as num).toInt(),
+      id: mediaId,
       mediaType: json['media_type'] ?? '',
       fileUrl: json['file_url'] ?? '',
       mimeType: json['mime_type'] ?? '',

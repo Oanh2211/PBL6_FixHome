@@ -27,6 +27,7 @@ class _CreateSupportTicketPageState extends State<CreateSupportTicketPage> {
   final List<int> _mediaIds = [];
   late Future<List<RepairOrderModel>> _ordersFuture;
   RepairOrderModel? _selectedOrder;
+  String _selectedCategory = 'WALLET_PAYMENT';
   bool _isUploading = false;
   bool _isSubmitting = false;
 
@@ -155,6 +156,7 @@ class _CreateSupportTicketPageState extends State<CreateSupportTicketPage> {
       final ticket = await _api.createTicket(
         subject: _subjectController.text.trim(),
         content: _contentController.text.trim(),
+        category: _selectedCategory,
         orderId: _selectedOrder?.id,
         mediaIds: _mediaIds,
       );
@@ -329,31 +331,34 @@ class _CreateSupportTicketPageState extends State<CreateSupportTicketPage> {
           children: [
             _FormLabel('customer.support_ticket.category_label'.tr()),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: const InputDecoration(
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(),
               ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
+              items: [
+                for (final category in [
+                  'WALLET_PAYMENT',
+                  'LOCATION_GPS',
+                  'NOTIFICATION',
+                  'LOGIN_OTP',
+                  'PRODUCT_FEEDBACK',
+                  'OTHER',
+                ])
+                  DropdownMenuItem(
+                    value: category,
                     child: Text(
-                      'customer.support_ticket.categories.WALLET_ESCROW'.tr(),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      'customer.support_ticket.categories.$category'.tr(),
                     ),
                   ),
-                ],
-              ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedCategory = value);
+                }
+              },
             ),
             const SizedBox(height: 16),
             _FormLabel('customer.support_ticket.order_label'.tr()),

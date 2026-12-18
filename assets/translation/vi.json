@@ -193,7 +193,12 @@
       "category": "Danh mục",
       "request_type": "Loại yêu cầu",
       "categories": {
-        "WALLET_ESCROW": "Ví ký quỹ"
+        "WALLET_PAYMENT": "Thanh toán ví",
+        "LOCATION_GPS": "Vị trí/GPS",
+        "NOTIFICATION": "Thông báo",
+        "LOGIN_OTP": "Đăng nhập/OTP",
+        "PRODUCT_FEEDBACK": "Góp ý sản phẩm",
+        "OTHER": "Khác"
       },
       "order_label": "Đơn hàng liên quan (không bắt buộc)",
       "select_order": "Chọn đơn hàng",
@@ -318,6 +323,8 @@
       "search_hint": "Tìm kiếm thiết bị",
       "title": "Chọn thiết bị cần sửa chữa",
       "empty": "Danh mục này chưa có thiết bị nào.",
+      "not_found": "Không tìm thấy thiết bị này trong hệ thống.",
+      "request_new_device": "Đặt đơn với thiết bị mới",
       "load_error": "Không thể tải danh sách thiết bị. Vui lòng thử lại.",
       "not_selected": "Chưa chọn thiết bị",
       "change": "Bỏ chọn",
@@ -393,6 +400,32 @@
       "note_title": "Ghi chú cho kỹ thuật viên",
       "note_hint": "Mô tả tình trạng thiết bị hoặc yêu cầu thêm..."
     },
+    "new_device": {
+      "details_title": "Mô tả thiết bị mới",
+      "device_name": "Tên thường gọi của thiết bị",
+      "device_name_hint": "Nhập tên thiết bị",
+      "device_name_required": "Vui lòng nhập tên thiết bị",
+      "media_title": "Hình ảnh và video thiết bị (không bắt buộc)",
+      "issue_title": "Mô tả sự cố",
+      "schedule_contact_title": "Thời gian và thông tin liên hệ",
+      "contact_name_hint": "Nhập tên người liên hệ",
+      "contact_phone_hint": "Nhập số điện thoại liên hệ",
+      "confirm_title": "Xác nhận yêu cầu thiết bị mới",
+      "pending_notice": "Yêu cầu sẽ được xét duyệt trước khi hệ thống tạo đơn sửa chữa.",
+      "submit": "Gửi yêu cầu thiết bị mới",
+      "submitting": "Đang gửi yêu cầu...",
+      "submit_error": "Không thể gửi yêu cầu. Vui lòng thử lại.",
+      "media_count": "{} tệp đính kèm",
+      "detail_title": "Yêu cầu thiết bị mới",
+      "detail_error": "Không thể tải yêu cầu này. Vui lòng thử lại.",
+      "status_title": "Trạng thái yêu cầu",
+      "status_pending": "Đang chờ nhân viên vận hành duyệt",
+      "status_approved": "Đã được duyệt, đơn sửa chữa đã được tạo",
+      "status_rejected": "Đã bị từ chối",
+      "rejection_reason": "Lý do",
+      "request_number": "Yêu cầu #{}",
+      "approved_order": "Đã tạo đơn sửa chữa #{}"
+    },
     "find_technician": {
       "title": "Tìm thợ",
       "order_detail": "Chi tiết đơn",
@@ -457,6 +490,8 @@
       "chat_technician": "Nhắn tin KTV",
       "track_order": "Theo dõi đơn",
       "no_orders_found": "Không có đơn sửa chữa nào",
+      "filter_new_device": "Thiết bị mới",
+      "no_new_device_requests": "Chưa có yêu cầu thiết bị mới",
       "finding_technician": "Đang tìm kỹ thuật viên phù hợp...",
       "default_category": "DỊCH VỤ SỬA CHỮA",
       "status": {
@@ -997,12 +1032,17 @@
         "category_label": "Phân loại sự cố",
         "category": "Danh mục",
         "categories": {
-          "WALLET_ESCROW": "Ví thợ & Ký quỹ"
+          "CUSTOMER_ISSUE": "Vấn đề khách hàng",
+          "WALLET_ESCROW": "Ví thợ & Ký quỹ",
+          "PROFILE_ACCOUNT": "Tài khoản hồ sơ",
+          "APP_ISSUE": "Lỗi ứng dụng",
+          "OTHER": "Khác"
         },
         "wallet_desc": "Lỗi rút tiền, thưởng, tuân thủ và số dư hoa hồng",
         "request_type": "Loại yêu cầu",
         "request_types": {
-          "SUPPORT": "Yêu cầu hỗ trợ"
+          "SUPPORT": "Hỗ trợ",
+          "COMPLAINT": "Khiếu nại"
         },
         "order_label": "Đơn hàng liên quan",
         "select_order": "Chọn đơn hàng",

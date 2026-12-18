@@ -16,7 +16,7 @@ class MainCustomerPage extends StatefulWidget {
 }
 
 class _MainCustomerView extends State<MainCustomerPage> {
-  int _currentIndex = 0;
+  late int _currentIndex = widget.initialIndex;
 
   late final List<Widget> _pages = [
     ServiceCategoryPage(),

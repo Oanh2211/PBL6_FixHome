@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/common/network/dio_client.dart';
 import 'package:fixhome/features/customer/home/booking/pages/booking_page.dart';
+import 'package:fixhome/features/customer/home/booking_newdevice/page/new_device_booking_page.dart';
 import 'package:fixhome/features/customer/home/select_device/api/device_type_api.dart';
 import 'package:fixhome/features/customer/home/select_device/cubit/device_type_cubit.dart';
 import 'package:fixhome/features/customer/home/select_device/cubit/device_type_state.dart';
@@ -122,7 +123,7 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
               },
             ),
           ),
-          _buildBottomButton(),
+          _buildBottomButton(context, context.watch<DeviceTypeCubit>().state),
         ],
       ),
     );
@@ -248,6 +249,12 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
     }
 
     if (state.devices.isEmpty) {
+      if (state.searchQuery.trim().isNotEmpty) {
+        return SliverFillRemaining(
+          hasScrollBody: false,
+          child: _buildNoResults(),
+        );
+      }
       return SliverFillRemaining(hasScrollBody: false, child: _buildEmpty());
     }
 
@@ -452,6 +459,33 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
     );
   }
 
+  Widget _buildNoResults() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.search_off_rounded,
+              size: 52,
+              color: AppColors.textHint,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'customer.device_type.not_found'.tr(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ================= ERROR =================
 
   Widget _buildError(BuildContext context) {
@@ -490,7 +524,54 @@ class _DeviceTypeViewState extends State<_DeviceTypeView> {
 
   // ================= BOTTOM BUTTON =================
 
-  Widget _buildBottomButton() {
+  Widget _buildBottomButton(BuildContext context, DeviceTypeState state) {
+    if (state.status == DeviceTypeStatus.success &&
+        state.devices.isEmpty &&
+        state.searchQuery.trim().isNotEmpty) {
+      return SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border(
+              top: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
+            ),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => NewDeviceBookingPage(
+                      categoryId: widget.categoryId,
+                      categoryName: widget.categoryName,
+                      initialDeviceName: state.searchQuery.trim(),
+                    ),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+              child: Text(
+                'customer.device_type.request_new_device'.tr(),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return SafeArea(
       top: false,
       child: Container(

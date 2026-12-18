@@ -57,10 +57,14 @@ class BookingMediaApi {
   // 3. Xác nhận upload thành công
   Future<MediaModel> completeUpload(String intentId) async {
     final response = await dio.post('/media/upload-intents/$intentId/complete');
-
     final data = _extractData(response.data);
+    final completedMedia = MediaModel.fromJson(data);
+    return getMedia(completedMedia.id);
+  }
 
-    return MediaModel.fromJson(data);
+  Future<MediaModel> getMedia(int mediaId) async {
+    final response = await dio.get('/media/$mediaId');
+    return MediaModel.fromJson(_extractData(response.data));
   }
 
   // Upload hoàn chỉnh

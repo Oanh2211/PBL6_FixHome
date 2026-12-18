@@ -28,6 +28,8 @@ class _TechnicianSupportCreatePageState
   final List<int> _mediaIds = [];
   late Future<List<TechnicianOrderModel>> _ordersFuture;
   TechnicianOrderModel? _selectedOrder;
+  String _selectedRequestType = 'SUPPORT';
+  String _selectedCategory = 'CUSTOMER_ISSUE';
   bool _isUploading = false;
   bool _isSubmitting = false;
 
@@ -157,6 +159,8 @@ class _TechnicianSupportCreatePageState
       final ticket = await _api.createTicket(
         subject: _subjectController.text.trim(),
         content: _contentController.text.trim(),
+        requestType: _selectedRequestType,
+        category: _selectedCategory,
         orderId: _selectedOrder?.id,
         mediaIds: _mediaIds,
       );
@@ -344,60 +348,67 @@ class _TechnicianSupportCreatePageState
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             _SectionLabel(
-              'technician.account.support_ticket.category_label'.tr(),
+              'technician.account.support_ticket.request_type'.tr(),
+              required: true,
             ),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.5),
-                ),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedRequestType,
+              decoration: const InputDecoration(
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: AppColors.primary,
+              items: [
+                for (final requestType in ['SUPPORT', 'COMPLAINT'])
+                  DropdownMenuItem(
+                    value: requestType,
+                    child: Text(
+                      'technician.account.support_ticket.request_types.$requestType'
+                          .tr(),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'technician.account.support_ticket.categories.WALLET_ESCROW'
-                              .tr(),
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'technician.account.support_ticket.wallet_desc'.tr(),
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedRequestType = value);
+                }
+              },
+            ),
+            const SizedBox(height: 18),
+            _SectionLabel(
+              'technician.account.support_ticket.category_label'.tr(),
+              required: true,
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: const InputDecoration(
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final category in [
+                  'CUSTOMER_ISSUE',
+                  'WALLET_ESCROW',
+                  'PROFILE_ACCOUNT',
+                  'APP_ISSUE',
+                  'OTHER',
+                ])
+                  DropdownMenuItem(
+                    value: category,
+                    child: Text(
+                      'technician.account.support_ticket.categories.$category'
+                          .tr(),
                     ),
                   ),
-                  const Icon(Icons.check_circle, color: AppColors.primary),
-                ],
-              ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedCategory = value);
+                }
+              },
             ),
             const SizedBox(height: 18),
             _SectionLabel('technician.account.support_ticket.order_label'.tr()),
