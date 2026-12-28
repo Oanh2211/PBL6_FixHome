@@ -79,8 +79,6 @@ class _AccountView extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
                 children: [
                   _buildProfileCard(context),
-                  const SizedBox(height: 12),
-                  _buildReferralCard(context),
                   const SizedBox(height: 16),
                   _sectionTitle('customer.account.services'.tr()),
                   const SizedBox(height: 8),
@@ -96,29 +94,7 @@ class _AccountView extends StatelessWidget {
                         MaterialPageRoute(builder: (_) => const ProfilePage()),
                       ),
                     ),
-                    _MenuItem(
-                      icon: Icons.local_offer_outlined,
-                      color: orange,
-                      background: paleOrange,
-                      title: 'customer.account.vouchers'.tr(),
-                      subtitle: 'customer.account.vouchers_desc'.tr(),
-                      badge: 'customer.account.new'.tr(),
-                      onTap: () => _showMessage(
-                        context,
-                        'customer.account.vouchers'.tr(),
-                      ),
-                    ),
-                    _MenuItem(
-                      icon: Icons.card_giftcard_outlined,
-                      color: orange,
-                      background: paleOrange,
-                      title: 'customer.account.referral'.tr(),
-                      subtitle: 'customer.account.referral_desc'.tr(),
-                      onTap: () => _showMessage(
-                        context,
-                        'customer.account.referral'.tr(),
-                      ),
-                    ),
+
                     _MenuItem(
                       icon: Icons.report_problem_outlined,
                       color: const Color(0xFF1687A7),
@@ -480,23 +456,95 @@ class _AccountView extends StatelessWidget {
   void _confirmLogout(BuildContext context) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('customer.account.logout'.tr()),
-        content: Text('customer.account.logout_confirm'.tr()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text('customer.account.cancel'.tr()),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: AppColors.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.error,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'customer.account.logout'.tr(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'customer.account.logout_confirm'.tr(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        'customer.account.cancel'.tr(),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        context.read<AccountCubit>().logout();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        foregroundColor: AppColors.surface,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        'customer.account.logout'.tr(),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              context.read<AccountCubit>().logout();
-            },
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text('customer.account.logout'.tr()),
-          ),
-        ],
+        ),
       ),
     );
   }

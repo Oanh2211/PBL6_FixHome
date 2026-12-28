@@ -48,6 +48,7 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
 
   LatLng? get _technicianPosition {
     final location = widget.tracking?.location;
+    final statusText = _statusText();
     if (location == null || !location.hasValidCoordinates) return null;
     return LatLng(location.latitude, location.longitude);
   }
@@ -148,7 +149,7 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
     );
   }
 
-  String _statusText() {
+  String? _statusText() {
     final tracking = widget.tracking;
     if (tracking?.status == 'ENDED') {
       return 'customer.activity.tracking.tracking_ended'.tr();
@@ -163,7 +164,7 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
     if (tracking?.location != null) {
       return 'customer.activity.tracking.location_live'.tr();
     }
-    return 'customer.activity.tracking.waiting_location'.tr();
+    return null;
   }
 
   Color _statusColor() {
@@ -186,6 +187,7 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
         ? const LatLng(16.0544, 108.2022)
         : positions.first;
     final location = widget.tracking?.location;
+    final statusText = _statusText();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -242,31 +244,33 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(Icons.circle, size: 9, color: _statusColor()),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _statusText(),
-                  style: TextStyle(
-                    color: _statusColor(),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+          if (statusText != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.circle, size: 9, color: _statusColor()),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    statusText,
+                    style: TextStyle(
+                      color: _statusColor(),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              if (location != null)
-                Text(
-                  DateFormat.Hm().format(location.receivedAt.toLocal()),
-                  style: const TextStyle(
-                    color: AppColors.textHint,
-                    fontSize: 12,
+                if (location != null)
+                  Text(
+                    DateFormat.Hm().format(location.receivedAt.toLocal()),
+                    style: const TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
+          ],
           if (widget.error != null) ...[
             const SizedBox(height: 6),
             Text(
@@ -274,7 +278,7 @@ class _TrackingMapCardState extends State<TrackingMapCard> {
               style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: statusText != null ? 8 : 12),
           Row(
             children: [
               const Icon(Icons.home_rounded, color: AppColors.error, size: 17),

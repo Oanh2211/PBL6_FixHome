@@ -860,9 +860,9 @@ class _TechnicianRegistrationViewState
           spacing: 8,
           runSpacing: 8,
           children: [
-            _experienceChip(state, '0-2'),
-            _experienceChip(state, '3-5'),
-            _experienceChip(state, '5+'),
+            _experienceChip(state, 'UNDER_TWO_YEARS'),
+            _experienceChip(state, 'TWO_TO_FIVE_YEARS'),
+            _experienceChip(state, 'OVER_FIVE_YEARS'),
           ],
         ),
 
@@ -1024,26 +1024,29 @@ class _TechnicianRegistrationViewState
   // CHIP KINH NGHIỆM
   // =====================================================
 
+  String _experienceLabel(String value) {
+    switch (value) {
+      case 'UNDER_TWO_YEARS':
+        return 'technician.account.specialty_page.register_specialty.under_2_years'
+            .tr();
+      case 'TWO_TO_FIVE_YEARS':
+        return 'technician.account.specialty_page.register_specialty.2_5_years'
+            .tr();
+      case 'OVER_FIVE_YEARS':
+        return 'technician.account.specialty_page.register_specialty.over_5_years'
+            .tr();
+      default:
+        return value;
+    }
+  }
+
   Widget _experienceChip(TechnicianRegistrationState state, String value) {
     final selected = state.experienceLevel == value;
 
-    String label;
-
-    switch (value) {
-      case '0-2':
-        label = '0 - 2 ${'technician.register_profile.years'.tr()}';
-        break;
-      case '3-5':
-        label = '3 - 5 ${'technician.register_profile.years'.tr()}';
-        break;
-      default:
-        label = '> 5 ${'technician.register_profile.years'.tr()}';
-    }
-
     return ChoiceChip(
-      label: Text(label),
+      label: Text(_experienceLabel(value)),
       selected: selected,
-      selectedColor: AppColors.primaryLight.withOpacity(0.2),
+      selectedColor: AppColors.primaryLight.withValues(alpha: 0.2),
       onSelected: state.isLoading
           ? null
           : (_) {
@@ -1135,7 +1138,7 @@ class _TechnicianRegistrationViewState
 
         _reviewItem(
           'technician.register_profile.experience'.tr(),
-          state.experienceLevel,
+          _experienceLabel(state.experienceLevel),
         ),
 
         _reviewItem(

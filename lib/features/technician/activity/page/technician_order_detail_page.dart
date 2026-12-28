@@ -4,6 +4,7 @@ import 'package:fixhome/features/shared/widget/app_network_image.dart';
 import 'package:fixhome/features/technician/activity/api/technician_activity_api.dart';
 import 'package:fixhome/features/technician/activity/page/technician_acceptance_sheet.dart';
 import 'package:fixhome/features/technician/activity/page/technician_final_quote_page.dart';
+import 'package:fixhome/features/technician/chat/page/technician_chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/technician_order_detail_cubit.dart';
@@ -267,7 +268,7 @@ class _TechnicianOrderDetailView extends StatelessWidget {
             child: Column(
               children: [
                 // 1. Card Thông tin khách hàng & Địa chỉ
-                _buildCustomerCard(order),
+                _buildCustomerCard(context, order),
                 const SizedBox(height: 12),
 
                 // 2. Card Thông tin thiết bị sự cố
@@ -400,7 +401,7 @@ class _TechnicianOrderDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerCard(TechnicianOrderModel order) {
+  Widget _buildCustomerCard(BuildContext context, TechnicianOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -441,7 +442,14 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => TechnicianChatPage(order: order),
+                    ),
+                  );
+                },
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.surfaceMuted,
                   shape: RoundedRectangleBorder(
@@ -453,17 +461,6 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                   color: AppColors.primary,
                   size: 20,
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: () {},
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                icon: const Icon(Icons.phone, color: Colors.white, size: 20),
               ),
             ],
           ),

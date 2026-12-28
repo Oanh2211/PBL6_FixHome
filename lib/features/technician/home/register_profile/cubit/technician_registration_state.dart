@@ -50,7 +50,7 @@ class TechnicianRegistrationState extends Equatable {
     this.backCccdUrl = '',
     this.evidenceUrls = const [],
     this.categoryId,
-    this.experienceLevel = '3-5',
+    this.experienceLevel = 'TWO_TO_FIVE_YEARS',
     this.acceptAllDevices = false,
     this.selectedDeviceIds = const [],
     this.categories = const [],

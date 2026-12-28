@@ -6,6 +6,7 @@ import 'package:fixhome/features/customer/activity/warranty/cubit/warranty_detai
 import 'package:fixhome/features/customer/activity/warranty/cubit/warranty_detail_state.dart';
 import 'package:fixhome/features/customer/activity/warranty/model/warranty_request_model.dart';
 import 'package:fixhome/features/customer/activity/warranty/page/warranty_device_header_card.dart';
+import 'package:fixhome/features/customer/main/page/customer_main_page.dart';
 import 'package:fixhome/features/shared/widget/app_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -376,7 +377,13 @@ class _WarrantyTrackingView extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          Navigator.of(context).popUntil((route) => route.isFirst);
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const MainCustomerPage(initialIndex: 0),
+                            ),
+                            (route) => false,
+                          );
                         },
                         icon: const Icon(Icons.home_outlined, size: 18),
                         label: Text(
