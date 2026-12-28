@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:fixhome/features/customer/account/profile/api/profile_api.dart';
 import 'package:fixhome/features/customer/home/booking/models/booking_request_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,9 +14,14 @@ import 'booking_state.dart';
 class BookingCubit extends Cubit<BookingState> {
   final BookingApi bookingApi;
   final BookingMediaApi mediaApi;
+  final ProfileApi profileApi;
 
-  BookingCubit({required this.bookingApi, required this.mediaApi})
-    : super(const BookingState());
+  BookingCubit({
+    required this.bookingApi,
+    required this.mediaApi,
+    ProfileApi? profileApi,
+  }) : profileApi = profileApi ?? ProfileApi(),
+       super(const BookingState());
 
   // ================= DESCRIPTION =================
 
@@ -53,6 +59,30 @@ class BookingCubit extends Cubit<BookingState> {
   }
 
   // ================= CONTACT =================
+
+  Future<void> loadDefaultContact() async {
+    if (state.contactName.isNotEmpty && state.contactPhone.isNotEmpty) {
+      return;
+    }
+
+    try {
+      final profile = await profileApi.getProfile();
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          contactName: state.contactName.isEmpty
+              ? profile.fullName
+              : state.contactName,
+          contactPhone: state.contactPhone.isEmpty
+              ? profile.phoneNumber
+              : state.contactPhone,
+        ),
+      );
+    } catch (e) {
+      debugPrint('LOAD DEFAULT CONTACT ERROR: $e');
+    }
+  }
 
   void updateContact({required String name, required String phone}) {
     emit(state.copyWith(contactName: name, contactPhone: phone));
@@ -100,6 +130,26 @@ class BookingCubit extends Cubit<BookingState> {
         status: BookingStatus.initial,
       ),
     );
+  }
+
+  Future<void> refreshMediaDetails() async {
+    if (state.mediaList.isEmpty) return;
+
+    try {
+      final refreshed = await Future.wait(
+        state.mediaList.map((media) async {
+          try {
+            return await mediaApi.getMedia(media.id);
+          } catch (_) {
+            return media;
+          }
+        }),
+      );
+      if (isClosed) return;
+      emit(state.copyWith(mediaList: refreshed));
+    } catch (e) {
+      debugPrint('REFRESH MEDIA DETAILS ERROR: $e');
+    }
   }
 
   // ================= VALIDATION =================

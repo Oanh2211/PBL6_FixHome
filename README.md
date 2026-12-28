@@ -2,7 +2,6 @@
 
 **FixHome** là ứng dụng di động được phát triển bằng Flutter, giúp kết nối khách hàng có nhu cầu sửa chữa thiết bị gia đình với đội ngũ kỹ thuật viên. Ứng dụng cung cấp quy trình đặt dịch vụ, tiếp nhận yêu cầu, gửi báo giá, theo dõi tiến độ sửa chữa và đánh giá chất lượng dịch vụ.
 
-
 ---
 
 ## 1. GIỚI THIỆU DỰ ÁN
@@ -20,17 +19,17 @@ FixHome được xây dựng nhằm giải quyết những vấn đề trên th�
 
 ### 1.2. Thông tin dự án
 
-| Thông tin | Nội dung |
-|---|---|
-| Tên dự án | FixHome |
-| Loại dự án | Ứng dụng di động |
-| Lĩnh vực | Dịch vụ sửa chữa thiết bị gia đình |
-| Nền tảng | Android |
-| Framework | Flutter |
-| Ngôn ngữ | Dart |
-| Kiến trúc tổ chức | Feature-first Architecture |
-| Quản lý trạng thái | BLoC / Cubit |
-| Giao tiếp Backend | RESTful API |
+| Thông tin          | Nội dung                           |
+| ------------------ | ---------------------------------- |
+| Tên dự án          | FixHome                            |
+| Loại dự án         | Ứng dụng di động                   |
+| Lĩnh vực           | Dịch vụ sửa chữa thiết bị gia đình |
+| Nền tảng           | Android                            |
+| Framework          | Flutter                            |
+| Ngôn ngữ           | Dart                               |
+| Kiến trúc tổ chức  | Feature-first Architecture         |
+| Quản lý trạng thái | BLoC / Cubit                       |
+| Giao tiếp Backend  | RESTful API                        |
 
 ### 1.3. Mục tiêu dự án
 
@@ -47,44 +46,44 @@ FixHome được chia thành hai nhóm chức năng chính tương ứng với h
 
 ### 2.1. Chức năng dành cho khách hàng (Customer)
 
-| Nhóm chức năng | Mô tả |
-|---|---|
+| Nhóm chức năng      | Mô tả                                           |
+| ------------------- | ----------------------------------------------- |
 | Đăng ký / Đăng nhập | Tạo tài khoản, đăng nhập và xác thực người dùng |
-| Xác thực OTP | Xác minh tài khoản thông qua mã OTP |
-| Quên mật khẩu | Hỗ trợ yêu cầu và đặt lại mật khẩu |
-| Danh mục dịch vụ | Hiển thị danh sách nhóm dịch vụ sửa chữa |
-| Danh sách thiết bị | Hiển thị thiết bị tương ứng với từng danh mục |
-| Đặt lịch sửa chữa | Tạo yêu cầu sửa chữa theo từng bước |
-| Cung cấp vị trí | Chọn địa chỉ và vị trí trên bản đồ |
-| Mô tả sự cố | Nhập nội dung mô tả và đính kèm hình ảnh, video |
-| Nhận báo giá | Xem thông tin báo giá từ kỹ thuật viên |
-| Theo dõi đơn hàng | Theo dõi trạng thái xử lý yêu cầu sửa chữa |
-| Theo dõi vị trí | Xem vị trí kỹ thuật viên trên bản đồ |
-| Trò chuyện | Trao đổi thông tin với kỹ thuật viên |
-| Nghiệm thu | Xác nhận kết quả hoàn thành dịch vụ |
-| Đánh giá | Đánh giá chất lượng dịch vụ |
-| Thông báo | Nhận thông báo về hoạt động và đơn hàng |
-| Quản lý tài khoản | Xem và cập nhật thông tin cá nhân |
+| Xác thực OTP        | Xác minh tài khoản thông qua mã OTP             |
+| Quên mật khẩu       | Hỗ trợ yêu cầu và đặt lại mật khẩu              |
+| Danh mục dịch vụ    | Hiển thị danh sách nhóm dịch vụ sửa chữa        |
+| Danh sách thiết bị  | Hiển thị thiết bị tương ứng với từng danh mục   |
+| Đặt lịch sửa chữa   | Tạo yêu cầu sửa chữa theo từng bước             |
+| Cung cấp vị trí     | Chọn địa chỉ và vị trí trên bản đồ              |
+| Mô tả sự cố         | Nhập nội dung mô tả và đính kèm hình ảnh, video |
+| Nhận báo giá        | Xem thông tin báo giá từ kỹ thuật viên          |
+| Theo dõi đơn hàng   | Theo dõi trạng thái xử lý yêu cầu sửa chữa      |
+| Theo dõi vị trí     | Xem vị trí kỹ thuật viên trên bản đồ            |
+| Trò chuyện          | Trao đổi thông tin với kỹ thuật viên            |
+| Nghiệm thu          | Xác nhận kết quả hoàn thành dịch vụ             |
+| Đánh giá            | Đánh giá chất lượng dịch vụ                     |
+| Thông báo           | Nhận thông báo về hoạt động và đơn hàng         |
+| Quản lý tài khoản   | Xem và cập nhật thông tin cá nhân               |
 
 ### 2.2. Chức năng dành cho kỹ thuật viên (Technician)
 
-| Nhóm chức năng | Mô tả |
-|---|---|
-| Đăng ký kỹ thuật viên | Tạo tài khoản với vai trò kỹ thuật viên |
-| Hồ sơ cá nhân | Cập nhật thông tin cá nhân và ảnh đại diện |
-| Xác minh thông tin | Cung cấp thông tin giấy tờ xác minh |
-| Khu vực hoạt động | Khai báo khu vực có thể nhận công việc |
-| Chuyên môn | Đăng ký và quản lý lĩnh vực sửa chữa |
-| Trạng thái hoạt động | Bật hoặc tắt trạng thái sẵn sàng nhận việc |
-| Yêu cầu sửa chữa | Xem danh sách yêu cầu từ khách hàng |
-| Chi tiết yêu cầu | Xem mô tả sự cố và thông tin liên quan |
-| Quản lý báo giá | Gửi, xem và quản lý báo giá |
-| Quản lý công việc | Theo dõi danh sách công việc và trạng thái đơn hàng |
-| Cập nhật vị trí | Chia sẻ vị trí phục vụ chức năng theo dõi |
-| Trò chuyện | Trao đổi với khách hàng |
-| Thông báo | Nhận thông báo về yêu cầu và công việc |
-| Tài khoản ngân hàng | Quản lý thông tin tài khoản ngân hàng |
-| Quản lý tài khoản | Cập nhật thông tin cá nhân và thiết lập |
+| Nhóm chức năng        | Mô tả                                               |
+| --------------------- | --------------------------------------------------- |
+| Đăng ký kỹ thuật viên | Tạo tài khoản với vai trò kỹ thuật viên             |
+| Hồ sơ cá nhân         | Cập nhật thông tin cá nhân và ảnh đại diện          |
+| Xác minh thông tin    | Cung cấp thông tin giấy tờ xác minh                 |
+| Khu vực hoạt động     | Khai báo khu vực có thể nhận công việc              |
+| Chuyên môn            | Đăng ký và quản lý lĩnh vực sửa chữa                |
+| Trạng thái hoạt động  | Bật hoặc tắt trạng thái sẵn sàng nhận việc          |
+| Yêu cầu sửa chữa      | Xem danh sách yêu cầu từ khách hàng                 |
+| Chi tiết yêu cầu      | Xem mô tả sự cố và thông tin liên quan              |
+| Quản lý báo giá       | Gửi, xem và quản lý báo giá                         |
+| Quản lý công việc     | Theo dõi danh sách công việc và trạng thái đơn hàng |
+| Cập nhật vị trí       | Chia sẻ vị trí phục vụ chức năng theo dõi           |
+| Trò chuyện            | Trao đổi với khách hàng                             |
+| Thông báo             | Nhận thông báo về yêu cầu và công việc              |
+| Tài khoản ngân hàng   | Quản lý thông tin tài khoản ngân hàng               |
+| Quản lý tài khoản     | Cập nhật thông tin cá nhân và thiết lập             |
 
 ### 2.3. Các chức năng dùng chung
 
@@ -100,22 +99,22 @@ FixHome được chia thành hai nhóm chức năng chính tương ứng với h
 
 Dự án sử dụng Flutter và hệ sinh thái thư viện Dart để xây dựng giao diện, quản lý trạng thái, giao tiếp API, xử lý dữ liệu và tích hợp các tính năng bản đồ.
 
-| Nhóm | Công nghệ / Thư viện | Vai trò |
-|---|---|---|
-| Nền tảng | Flutter, Dart | Phát triển ứng dụng di động |
-| Quản lý trạng thái | flutter_bloc, bloc, equatable | Quản lý trạng thái và sự kiện |
-| Gọi API | Dio, Retrofit | Giao tiếp với Backend |
-| Model và JSON | Freezed, json_annotation, json_serializable | Chuyển đổi và quản lý dữ liệu |
-| Dependency Injection | get_it | Quản lý và khởi tạo phụ thuộc |
-| Lưu trữ cục bộ | shared_preferences | Lưu trữ thông tin phiên đăng nhập |
-| Đa ngôn ngữ | easy_localization | Hỗ trợ nhiều ngôn ngữ |
-| Bản đồ | flutter_map, latlong2 | Hiển thị bản đồ và tọa độ |
-| Định vị | geolocator, geocoding | Xác định và chuyển đổi thông tin vị trí |
-| Hình ảnh | image_picker, cached_network_image | Chọn và hiển thị hình ảnh |
-| Đồ họa vector | flutter_svg | Hiển thị hình ảnh SVG |
-| Thời gian thực | stomp_dart_client | Giao tiếp WebSocket/STOMP |
-| Tiện ích | intl, url_launcher, http | Xử lý định dạng, liên kết và HTTP |
-| Kiểm thử | flutter_test, integration_test, patrol, allure_flutter_test | Kiểm thử ứng dụng |
+| Nhóm                 | Công nghệ / Thư viện                                        | Vai trò                                 |
+| -------------------- | ----------------------------------------------------------- | --------------------------------------- |
+| Nền tảng             | Flutter, Dart                                               | Phát triển ứng dụng di động             |
+| Quản lý trạng thái   | flutter_bloc, bloc, equatable                               | Quản lý trạng thái và sự kiện           |
+| Gọi API              | Dio, Retrofit                                               | Giao tiếp với Backend                   |
+| Model và JSON        | Freezed, json_annotation, json_serializable                 | Chuyển đổi và quản lý dữ liệu           |
+| Dependency Injection | get_it                                                      | Quản lý và khởi tạo phụ thuộc           |
+| Lưu trữ cục bộ       | shared_preferences                                          | Lưu trữ thông tin phiên đăng nhập       |
+| Đa ngôn ngữ          | easy_localization                                           | Hỗ trợ nhiều ngôn ngữ                   |
+| Bản đồ               | flutter_map, latlong2                                       | Hiển thị bản đồ và tọa độ               |
+| Định vị              | geolocator, geocoding                                       | Xác định và chuyển đổi thông tin vị trí |
+| Hình ảnh             | image_picker, cached_network_image                          | Chọn và hiển thị hình ảnh               |
+| Đồ họa vector        | flutter_svg                                                 | Hiển thị hình ảnh SVG                   |
+| Thời gian thực       | stomp_dart_client                                           | Giao tiếp WebSocket/STOMP               |
+| Tiện ích             | intl, url_launcher, http                                    | Xử lý định dạng, liên kết và HTTP       |
+| Kiểm thử             | flutter_test, integration_test, patrol, allure_flutter_test | Kiểm thử ứng dụng                       |
 
 ## 4. KIẾN TRÚC VÀ CẤU TRÚC THƯ MỤC
 
@@ -195,19 +194,19 @@ PBL6_FixHome/
 
 ### 4.3. Vai trò các thư mục
 
-| Thư mục | Chức năng |
-|---|---|
-| `android/` | Chứa cấu hình và thành phần dành cho nền tảng Android |
-| `assets/` | Chứa hình ảnh, tài nguyên và file dịch ngôn ngữ |
-| `lib/common/` | Chứa các thành phần dùng chung |
-| `lib/common/network/` | Quản lý cấu hình và kết nối API |
-| `lib/core/` | Chứa các thành phần nền tảng của ứng dụng |
-| `lib/features/auth/` | Xử lý xác thực tài khoản |
-| `lib/features/customer/` | Các chức năng dành cho khách hàng |
-| `lib/features/technician/` | Các chức năng dành cho kỹ thuật viên |
-| `lib/features/shared/` | Các thành phần được sử dụng chung giữa hai vai trò |
-| `test/` | Chứa các bài kiểm thử |
-| `integration_test/` | Chứa các bài kiểm thử tích hợp |
+| Thư mục                    | Chức năng                                             |
+| -------------------------- | ----------------------------------------------------- |
+| `android/`                 | Chứa cấu hình và thành phần dành cho nền tảng Android |
+| `assets/`                  | Chứa hình ảnh, tài nguyên và file dịch ngôn ngữ       |
+| `lib/common/`              | Chứa các thành phần dùng chung                        |
+| `lib/common/network/`      | Quản lý cấu hình và kết nối API                       |
+| `lib/core/`                | Chứa các thành phần nền tảng của ứng dụng             |
+| `lib/features/auth/`       | Xử lý xác thực tài khoản                              |
+| `lib/features/customer/`   | Các chức năng dành cho khách hàng                     |
+| `lib/features/technician/` | Các chức năng dành cho kỹ thuật viên                  |
+| `lib/features/shared/`     | Các thành phần được sử dụng chung giữa hai vai trò    |
+| `test/`                    | Chứa các bài kiểm thử                                 |
+| `integration_test/`        | Chứa các bài kiểm thử tích hợp                        |
 
 ## 5. YÊU CẦU MÔI TRƯỜNG VÀ CÀI ĐẶT
 
@@ -349,12 +348,12 @@ Dự án sử dụng các công cụ kiểm thử của Flutter và một số t
 
 ### 7.1. Công cụ kiểm thử
 
-| Công cụ | Mục đích |
-|---|---|
-| flutter_test | Kiểm thử các thành phần và chức năng |
-| integration_test | Kiểm thử tích hợp ứng dụng |
-| patrol | Hỗ trợ kiểm thử tự động giao diện và tương tác |
-| allure_flutter_test | Hỗ trợ báo cáo kết quả kiểm thử |
+| Công cụ             | Mục đích                                       |
+| ------------------- | ---------------------------------------------- |
+| flutter_test        | Kiểm thử các thành phần và chức năng           |
+| integration_test    | Kiểm thử tích hợp ứng dụng                     |
+| patrol              | Hỗ trợ kiểm thử tự động giao diện và tương tác |
+| allure_flutter_test | Hỗ trợ báo cáo kết quả kiểm thử                |
 
 ### 7.2. Chạy Unit Test và Widget Test
 
@@ -488,4 +487,4 @@ Trong các giai đoạn tiếp theo, dự án FixHome có thể được tiếp 
 
 **FixHome – Connecting Customers with Trusted Technicians.**
 
-*Dự án được xây dựng nhằm mang đến giải pháp kết nối khách hàng và kỹ thuật viên sửa chữa thiết bị gia đình thuận tiện, minh bạch và hiệu quả.*
+_Dự án được xây dựng nhằm mang đến giải pháp kết nối khách hàng và kỹ thuật viên sửa chữa thiết bị gia đình thuận tiện, minh bạch và hiệu quả._

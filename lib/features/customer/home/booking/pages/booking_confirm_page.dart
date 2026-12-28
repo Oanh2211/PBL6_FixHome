@@ -32,44 +32,24 @@ class _BookingConfirmPageState extends State<BookingConfirmPage> {
   bool _navigated = false;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<BookingCubit>().refreshMediaDetails();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocConsumer<BookingCubit, BookingState>(
       listener: (context, state) {
-        if (state.status == BookingStatus.success && !_navigated) {
+        if (state.status == BookingStatus.success &&
+            !_navigated &&
+            state.booking != null) {
           _navigated = true;
 
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (dialogContext) {
-              return AlertDialog(
-                icon: const Icon(
-                  Icons.check_circle,
-                  color: AppColors.success,
-                  size: 55,
-                ),
-                title: Text('customer.booking.success'.tr()),
-                content: Text(
-                  '${'customer.booking.booking_code'.tr()}: '
-                  '${state.booking?.bookingCode ?? state.booking?.id}',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ViewQuotePage(orderId: state.booking!.id),
-                        ),
-                      );
-                    },
-                    child: Text('common.confirm'.tr()),
-                  ),
-                ],
-              );
-            },
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => ViewQuotePage(orderId: state.booking!.id),
+            ),
           );
         }
 
@@ -132,40 +112,118 @@ class _BookingConfirmPageState extends State<BookingConfirmPage> {
                       _section(
                         icon: Icons.photo_library_outlined,
                         title: 'customer.booking.media_title'.tr(),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            ...state.mediaList.map(
-                              (media) => Container(
-                                padding: const EdgeInsets.all(9),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceMuted,
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      media.mediaType == 'VIDEO'
-                                          ? Icons.videocam
-                                          : Icons.image,
-                                      color: AppColors.primary,
-                                      size: 17,
+                        child: state.mediaList.isEmpty
+                            ? Text('customer.booking.no_media'.tr())
+                            : Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                children: state.mediaList.map((media) {
+                                  final isVideo =
+                                      media.mediaType.toUpperCase() == 'VIDEO';
+                                  if (isVideo) {
+                                    return Container(
+                                      width: 90,
+                                      height: 90,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceMuted,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.videocam,
+                                            color: AppColors.primary,
+                                            size: 28,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'customer.booking.media_video'.tr(),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+
+                                  if (media.fileUrl.isEmpty) {
+                                    return Container(
+                                      width: 90,
+                                      height: 90,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceMuted,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
+                                      ),
+                                      child: const Center(
+                                        child: SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Container(
+                                      width: 90,
+                                      height: 90,
+                                      color: AppColors.surfaceMuted,
+                                      child: Image.network(
+                                        media.fileUrl,
+                                        width: 90,
+                                        height: 90,
+                                        fit: BoxFit.cover,
+                                        loadingBuilder: (
+                                          context,
+                                          child,
+                                          loadingProgress,
+                                        ) {
+                                          if (loadingProgress == null) {
+                                            return child;
+                                          }
+                                          return const Center(
+                                            child: SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        errorBuilder: (
+                                          context,
+                                          error,
+                                          stackTrace,
+                                        ) {
+                                          return const Center(
+                                            child: Icon(
+                                              Icons.broken_image_outlined,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      '#${media.id}',
-                                      style: const TextStyle(fontSize: 11),
-                                    ),
-                                  ],
-                                ),
+                                  );
+                                }).toList(),
                               ),
-                            ),
-                            if (state.mediaList.isEmpty)
-                              Text('customer.booking.no_media'.tr()),
-                          ],
-                        ),
                       ),
 
                       _section(
@@ -333,14 +391,14 @@ class _BookingConfirmPageState extends State<BookingConfirmPage> {
                     height: 22,
                     width: 22,
                     child: CircularProgressIndicator(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       strokeWidth: 2,
                     ),
                   )
                 : Text(
                     'customer.booking.confirm_booking'.tr(),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

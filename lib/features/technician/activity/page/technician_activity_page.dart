@@ -7,16 +7,121 @@ import 'package:fixhome/features/technician/chat/page/technician_chat_page.dart'
 import 'package:fixhome/features/technician/activity/warranty/api/technician_warranty_api.dart';
 import 'package:fixhome/features/technician/activity/warranty/cubit/technician_warranty_cubit.dart';
 import 'package:fixhome/features/technician/activity/warranty/page/technician_warranty_page.dart';
+import 'package:fixhome/features/technician/home/main/api/technician_profile_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/technician_activity_cubit.dart';
 import '../model/technician_order_model.dart';
 
-class TechnicianActivityPage extends StatelessWidget {
+class TechnicianActivityPage extends StatefulWidget {
   const TechnicianActivityPage({super.key});
 
   @override
+  State<TechnicianActivityPage> createState() => _TechnicianActivityPageState();
+}
+
+class _TechnicianActivityPageState extends State<TechnicianActivityPage> {
+  final TechnicianProfileApi _profileApi = TechnicianProfileApi();
+  bool _isChecking = true;
+  bool _isApproved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkApproval();
+  }
+
+  Future<void> _checkApproval() async {
+    if (mounted) {
+      setState(() => _isChecking = true);
+    }
+    try {
+      final profile = await _profileApi.getTechnicianProfile();
+      final status = (profile.verificationStatus ?? '').trim().toUpperCase();
+      final approved =
+          status == 'APPROVED' ||
+          status == 'VERIFIED' ||
+          (profile.verifiedAt != null && profile.verifiedAt!.trim().isNotEmpty);
+
+      if (!mounted) return;
+      setState(() {
+        _isApproved = approved;
+        _isChecking = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isApproved = false;
+        _isChecking = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isChecking) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (!_isApproved) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _checkApproval,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 80),
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 36,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'technician.quotes.account_not_approved_title'.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'technician.quotes.account_not_approved_message'.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return MultiBlocProvider(
       providers: [
         BlocProvider(

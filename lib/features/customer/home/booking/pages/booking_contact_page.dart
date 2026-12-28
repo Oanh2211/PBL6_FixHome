@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:fixhome/common/constants/app_color.dart';
 import 'package:fixhome/features/customer/home/booking/cubit/booking_cubit.dart';
+import 'package:fixhome/features/customer/home/booking/cubit/booking_state.dart';
 import 'package:fixhome/features/customer/home/booking/pages/booking_confirm_page.dart';
 import 'package:fixhome/features/customer/home/booking/pages/widget/booking_step_indicator.dart';
 import 'package:flutter/material.dart';
@@ -30,9 +32,11 @@ class _BookingContactPageState extends State<BookingContactPage> {
   @override
   void initState() {
     super.initState();
-    final state = context.read<BookingCubit>().state;
+    final cubit = context.read<BookingCubit>();
+    final state = cubit.state;
     _nameController = TextEditingController(text: state.contactName);
     _phoneController = TextEditingController(text: state.contactPhone);
+    cubit.loadDefaultContact();
   }
 
   @override
@@ -47,18 +51,18 @@ class _BookingContactPageState extends State<BookingContactPage> {
     final phone = _phoneController.text.trim();
 
     if (name.isEmpty) {
-      _showError('Vui lòng nhập họ tên người liên hệ.');
+      _showError('customer.booking.contact_required'.tr());
       return;
     }
     if (phone.isEmpty) {
-      _showError('Vui lòng nhập số điện thoại liên hệ.');
+      _showError('customer.booking.phone_required'.tr());
       return;
     }
 
     // Kiểm tra định dạng số điện thoại cơ bản tại Việt Nam.
     final normalizedPhone = phone.replaceAll(RegExp(r'[\s.-]'), '');
     if (!RegExp(r'^(0|\+84)[0-9]{9,10}$').hasMatch(normalizedPhone)) {
-      _showError('Số điện thoại chưa đúng định dạng.');
+      _showError('customer.booking.phone_invalid'.tr());
       return;
     }
 
@@ -83,7 +87,7 @@ class _BookingContactPageState extends State<BookingContactPage> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
     );
   }
 
@@ -139,67 +143,80 @@ class _BookingContactPageState extends State<BookingContactPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Thông tin liên hệ'),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          const BookingStepIndicator(currentStep: 3),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.info_outline, color: AppColors.primary),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Vui lòng cung cấp thông tin để kỹ thuật viên có thể liên hệ và xác nhận lịch sửa chữa.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+    return BlocListener<BookingCubit, BookingState>(
+      listenWhen: (previous, current) =>
+          previous.contactName != current.contactName ||
+          previous.contactPhone != current.contactPhone,
+      listener: (context, state) {
+        if (_nameController.text.isEmpty && state.contactName.isNotEmpty) {
+          _nameController.text = state.contactName;
+        }
+        if (_phoneController.text.isEmpty && state.contactPhone.isNotEmpty) {
+          _phoneController.text = state.contactPhone;
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text('customer.booking.contact_title'.tr()),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+        ),
+        body: Column(
+          children: [
+            const BookingStepIndicator(currentStep: 3),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline, color: AppColors.primary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'customer.booking.contact_info_banner'.tr(),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  _input(
-                    label: 'Họ và tên người liên hệ *',
-                    hint: 'Nhập họ và tên',
-                    controller: _nameController,
-                    prefixIcon: Icons.person_outline,
-                  ),
-                  _input(
-                    label: 'Số điện thoại *',
-                    hint: 'Ví dụ: 0912345678',
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    prefixIcon: Icons.phone_outlined,
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    _input(
+                      label: 'customer.booking.contact_name_label'.tr(),
+                      hint: 'customer.booking.contact_name_hint'.tr(),
+                      controller: _nameController,
+                      prefixIcon: Icons.person_outline,
+                    ),
+                    _input(
+                      label: 'customer.booking.contact_phone_label'.tr(),
+                      hint: 'customer.booking.contact_phone_hint'.tr(),
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      prefixIcon: Icons.phone_outlined,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          _bottomButton(),
-        ],
+            _bottomButton(),
+          ],
+        ),
       ),
     );
   }
@@ -224,9 +241,12 @@ class _BookingContactPageState extends State<BookingContactPage> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
-              'Tiếp tục',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            child: Text(
+              'customer.booking.continue'.tr(),
+              style: const TextStyle(
+                color: AppColors.surface,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),

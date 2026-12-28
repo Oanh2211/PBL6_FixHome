@@ -30,21 +30,6 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   final TextEditingController _nameController = TextEditingController();
 
-  final List<Map<String, dynamic>> _addresses = [
-    {
-      'title': 'customer.account.profile_page.profile_home',
-      'address': 'Số 18 Duy Tân, Dịch Vọng Hậu, Cầu Giấy, Hà Nội',
-      'isDefault': true,
-      'icon': Icons.home_outlined,
-    },
-    {
-      'title': 'customer.account.profile_page.profile_office',
-      'address': 'Tòa FPT Tower, Phạm Văn Bạch, Cầu Giấy, Hà Nội',
-      'isDefault': false,
-      'icon': Icons.apartment_outlined,
-    },
-  ];
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -191,68 +176,7 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                   ),
 
-                  const SizedBox(height: 18),
-
                   // ADDRESS SECTION
-                  _buildSection(
-                    title:
-                        'customer.account.profile_page.profile_address_section'
-                            .tr(),
-                    icon: Icons.location_on_outlined,
-                    trailing: Text(
-                      '${_addresses.length} ${'customer.account.profile_page.profile_address_count'.tr()}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        ..._addresses.map(
-                          (address) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _buildAddressCard(address),
-                          ),
-                        ),
-
-                        // ADD NEW ADDRESS
-                        SizedBox(
-                          width: double.infinity,
-                          height: 43,
-                          child: OutlinedButton.icon(
-                            onPressed: _showAddressNotice,
-                            icon: const Icon(
-                              Icons.add_circle_outline,
-                              size: 16,
-                            ),
-                            label: Text(
-                              'customer.account.profile_page.profile_add_address'
-                                  .tr(),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              backgroundColor: AppColors.surfaceMuted,
-                              side: BorderSide(
-                                color: AppColors.primaryLight.withValues(
-                                  alpha: 0.6,
-                                ),
-                                style: BorderStyle.solid,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
                   const SizedBox(height: 22),
 
                   // UPDATE PROFILE

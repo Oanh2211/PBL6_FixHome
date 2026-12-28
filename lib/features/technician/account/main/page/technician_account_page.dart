@@ -38,53 +38,94 @@ class _TechnicianAccountView extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return AlertDialog(
+        return Dialog(
           backgroundColor: AppColors.surface,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            'technician.account.logout_confirm_title'.tr(),
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          content: Text(
-            'technician.account.logout_confirm_message'.tr(),
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(
-                'common.cancel'.tr(),
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: AppColors.error,
+                    size: 28,
+                  ),
                 ),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                const SizedBox(height: 16),
+                Text(
+                  'technician.account.logout_confirm_title'.tr(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(
-                'technician.account.logout'.tr(),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  'technician.account.logout_confirm_message'.tr(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'common.cancel'.tr(),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          foregroundColor: AppColors.surface,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: Text(
+                          'technician.account.logout'.tr(),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -175,12 +216,6 @@ class _TechnicianAccountView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // THÔNG TIN TÀI KHOẢN
-                      _buildProfileHeader(
-                        name: account.fullName,
-                        avatarUrl: account.avatarUrl,
-                      ),
-
                       const SizedBox(height: 12),
 
                       _buildFinanceWalletSection(context),
@@ -203,19 +238,6 @@ class _TechnicianAccountView extends StatelessWidget {
                                     const TechnicianBankAccountsPage(),
                               ),
                             ),
-                          ),
-                          _buildMenuItem(
-                            icon: Icons.location_on_outlined,
-                            title: 'technician.account.work_area'.tr(),
-                            subtitle: 'technician.account.work_area_desc'.tr(),
-                            onTap: () {},
-                          ),
-                          _buildMenuItem(
-                            icon: Icons.calendar_month_outlined,
-                            title: 'technician.account.work_schedule'.tr(),
-                            subtitle: 'technician.account.work_schedule_desc'
-                                .tr(),
-                            onTap: () {},
                           ),
 
                           // CHỨNG CHỈ VÀ HỒ SƠ PHÁP LÝ
@@ -280,18 +302,7 @@ class _TechnicianAccountView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          _buildMenuItem(
-                            icon: Icons.policy_outlined,
-                            title: 'technician.account.terms'.tr(),
-                            subtitle: 'technician.account.terms_desc'.tr(),
-                            onTap: () {},
-                          ),
-                          _buildMenuItem(
-                            icon: Icons.tune_outlined,
-                            title: 'technician.account.settings'.tr(),
-                            subtitle: 'technician.account.settings_desc'.tr(),
-                            onTap: () {},
-                          ),
+
                           _buildMenuItem(
                             icon: Icons.language,
                             title: 'technician.account.language'.tr(),

@@ -26,6 +26,11 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
        super(OrderTrackingInitial());
 
   Future<void> fetchOrderDetail(int orderId) async {
+    if ((_activeTrackingOrderId != null && _activeTrackingOrderId != orderId) ||
+        (_currentTracking != null && _currentTracking!.orderId != orderId)) {
+      await _endTracking();
+      _currentTracking = null;
+    }
     emit(OrderTrackingLoading());
     try {
       final order = await _apiService.getOrderDetail(orderId);
@@ -80,6 +85,7 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
       trackingConnection: TrackingConnectionStatus.connecting,
       trackingError: null,
     );
+    unawaited(_loadTrackingSnapshot(orderId));
 
     String? token;
     try {
@@ -171,8 +177,9 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
 
   void _mergeSnapshot(CurrentTracking snapshot) {
     final previous = _currentTracking;
+    final hasPreviousForOrder = previous?.orderId == snapshot.orderId;
     final snapshotLocation = snapshot.location;
-    final previousLocation = previous?.location;
+    final previousLocation = hasPreviousForOrder ? previous?.location : null;
     final retainedLocation =
         previousLocation != null &&
             (snapshotLocation == null ||
@@ -180,7 +187,9 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
         ? previousLocation
         : snapshotLocation;
 
-    final status = previous?.status == 'ENDED' || snapshot.status == 'ENDED'
+    final status =
+        (hasPreviousForOrder && previous?.status == 'ENDED') ||
+            snapshot.status == 'ENDED'
         ? 'ENDED'
         : retainedLocation != null
         ? 'ACTIVE'
@@ -191,7 +200,7 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
       stale: snapshot.stale,
       location: retainedLocation,
       serverTime: snapshot.serverTime,
-      endReason: previous?.endReason,
+      endReason: hasPreviousForOrder ? previous?.endReason : null,
     );
     if (status == 'ENDED') {
       unawaited(_endTracking());
@@ -214,15 +223,15 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
 
     if (event.type == 'LOCATION_UPDATED' && event.location != null) {
       final previous = _currentTracking;
-      final current =
-          previous ??
-          CurrentTracking(
-            orderId: event.orderId,
-            status: 'NOT_STARTED',
-            stale: false,
-            location: null,
-            serverTime: null,
-          );
+      final current = previous != null && previous.orderId == event.orderId
+          ? previous
+          : CurrentTracking(
+              orderId: event.orderId,
+              status: 'NOT_STARTED',
+              stale: false,
+              location: null,
+              serverTime: null,
+            );
       if (!current.shouldApply(event.location!)) return;
       _currentTracking = current.copyWith(
         status: 'ACTIVE',
@@ -239,7 +248,9 @@ class OrderTrackingCubit extends Cubit<OrderTrackingState> {
     }
 
     if (event.type == 'TRACKING_ENDED') {
-      final current = _currentTracking;
+      final current = _currentTracking?.orderId == event.orderId
+          ? _currentTracking
+          : null;
       _currentTracking = CurrentTracking(
         orderId: event.orderId,
         status: 'ENDED',

@@ -8,6 +8,7 @@ import 'package:fixhome/features/auth/register/api/register_api.dart';
 import 'package:fixhome/features/auth/register/pages/register_page.dart';
 import 'package:fixhome/features/customer/main/page/customer_main_page.dart';
 import 'package:fixhome/features/select_language/page/select_language_page.dart';
+import 'package:fixhome/features/splash_screen/page/splash_page.dart';
 import 'package:fixhome/features/technician/main/page/technician_main_page.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +35,7 @@ class FixHomeApp extends StatelessWidget {
       locale: context.locale,
 
       // Màn hình khởi đầu.
-      home: const LanguagePage(),
+      home: const SplashPage(),
 
       routes: {
         '/register': (context) {
