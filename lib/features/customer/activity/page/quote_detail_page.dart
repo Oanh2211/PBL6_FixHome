@@ -5,6 +5,7 @@ import 'package:fixhome/features/customer/activity/model/quote_model.dart';
 import 'package:fixhome/features/customer/activity/model/repair_order_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../cubit/quote_detail_cubit.dart';
 import '../cubit/quote_detail_state.dart';
 
@@ -53,6 +54,22 @@ class _QuoteDetailView extends StatelessWidget {
     final endDate = startDate.add(Duration(days: quote.warrantyDurationDays));
     final dateFormat = DateFormat('dd/MM/yyyy');
     return '${dateFormat.format(startDate)} → ${dateFormat.format(endDate)}';
+  }
+
+  bool _isVideo(String mediaType, String url) {
+    final type = mediaType.toLowerCase();
+    final lowerUrl = url.toLowerCase();
+    return type == 'video' ||
+        type.startsWith('video/') ||
+        lowerUrl.contains('.mp4') ||
+        lowerUrl.contains('.mov') ||
+        lowerUrl.contains('.webm');
+  }
+
+  Future<void> _openIssueVideo(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -279,6 +296,71 @@ class _QuoteDetailView extends StatelessWidget {
                                           fontSize: 12,
                                         ),
                                       ),
+                                      if (quote.issueMedia.isNotEmpty) ...[
+                                        const SizedBox(height: 10),
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: quote.issueMedia
+                                              .where(
+                                                (media) =>
+                                                    media.fileUrl.isNotEmpty,
+                                              )
+                                              .map(
+                                                (media) => InkWell(
+                                                  onTap:
+                                                      _isVideo(
+                                                        media.mediaType,
+                                                        media.fileUrl,
+                                                      )
+                                                      ? () => _openIssueVideo(
+                                                          media.fileUrl,
+                                                        )
+                                                      : null,
+                                                  child: Container(
+                                                    width: 72,
+                                                    height: 72,
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors
+                                                          .surfaceMuted,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            10,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: AppColors.border,
+                                                      ),
+                                                    ),
+                                                    child:
+                                                        _isVideo(
+                                                          media.mediaType,
+                                                          media.fileUrl,
+                                                        )
+                                                        ? const Icon(
+                                                            Icons
+                                                                .play_circle_fill_rounded,
+                                                            color: AppColors
+                                                                .primary,
+                                                            size: 34,
+                                                          )
+                                                        : ClipRRect(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  9,
+                                                                ),
+                                                            child:
+                                                                Image.network(
+                                                                  media.fileUrl,
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                ),
+                                                          ),
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),

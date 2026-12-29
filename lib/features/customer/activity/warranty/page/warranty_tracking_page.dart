@@ -10,16 +10,13 @@ import 'package:fixhome/features/customer/main/page/customer_main_page.dart';
 import 'package:fixhome/features/shared/widget/app_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class WarrantyTrackingPage extends StatelessWidget {
   final int warrantyId;
   final RepairOrderModel? order;
 
-  const WarrantyTrackingPage({
-    super.key,
-    required this.warrantyId,
-    this.order,
-  });
+  const WarrantyTrackingPage({super.key, required this.warrantyId, this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +32,7 @@ class _WarrantyTrackingView extends StatelessWidget {
   final int warrantyId;
   final RepairOrderModel? order;
 
-  const _WarrantyTrackingView({
-    required this.warrantyId,
-    this.order,
-  });
+  const _WarrantyTrackingView({required this.warrantyId, this.order});
 
   int _resolveCurrentStep(WarrantyRequestModel warranty) {
     final status = warranty.status.trim().toUpperCase();
@@ -56,6 +50,37 @@ class _WarrantyTrackingView extends StatelessWidget {
       return 1;
     }
     return 0;
+  }
+
+  Future<void> _openIssueVideo(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('customer.activity.repair_report.video_error'.tr()),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('customer.activity.repair_report.video_error'.tr()),
+          ),
+        );
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('customer.activity.repair_report.video_error'.tr()),
+        ),
+      );
+    }
   }
 
   @override
@@ -131,20 +156,20 @@ class _WarrantyTrackingView extends StatelessWidget {
             final warranty = state.warranty;
             final currentStep = _resolveCurrentStep(warranty);
             final tech = order?.matchedQuote?.technician;
-            final deviceName = warranty.device?.deviceTypeName.isNotEmpty == true
+            final deviceName =
+                warranty.device?.deviceTypeName.isNotEmpty == true
                 ? warranty.device!.deviceTypeName
                 : (order?.deviceTypeName ??
-                    order?.categoryName ??
-                    'customer.activity.default_category'.tr());
+                      order?.categoryName ??
+                      'customer.activity.default_category'.tr());
 
             return Column(
               children: [
                 Expanded(
                   child: RefreshIndicator(
                     color: AppColors.primary,
-                    onRefresh: () => context
-                        .read<WarrantyDetailCubit>()
-                        .refresh(warrantyId),
+                    onRefresh: () =>
+                        context.read<WarrantyDetailCubit>().refresh(warrantyId),
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
@@ -189,9 +214,8 @@ class _WarrantyTrackingView extends StatelessWidget {
                               const SizedBox(height: 16),
 
                               _TimelineStepRow(
-                                title:
-                                    'customer.activity.warranty.step_1_title'
-                                        .tr(),
+                                title: 'customer.activity.warranty.step_1_title'
+                                    .tr(),
                                 description:
                                     'customer.activity.warranty.step_1_desc'
                                         .tr(),
@@ -200,9 +224,8 @@ class _WarrantyTrackingView extends StatelessWidget {
                                 isLast: false,
                               ),
                               _TimelineStepRow(
-                                title:
-                                    'customer.activity.warranty.step_2_title'
-                                        .tr(),
+                                title: 'customer.activity.warranty.step_2_title'
+                                    .tr(),
                                 description:
                                     'customer.activity.warranty.step_2_desc'
                                         .tr(),
@@ -223,9 +246,8 @@ class _WarrantyTrackingView extends StatelessWidget {
                                     : null,
                               ),
                               _TimelineStepRow(
-                                title:
-                                    'customer.activity.warranty.step_3_title'
-                                        .tr(),
+                                title: 'customer.activity.warranty.step_3_title'
+                                    .tr(),
                                 description:
                                     'customer.activity.warranty.step_3_desc'
                                         .tr(),
@@ -277,18 +299,53 @@ class _WarrantyTrackingView extends StatelessWidget {
                                     runSpacing: 8,
                                     children: warranty.issueMedia
                                         .where((m) => m.fileUrl.isNotEmpty)
-                                        .map(
-                                          (m) => ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            child: AppNetworkImage(
-                                              url: m.fileUrl,
+                                        .map((m) {
+                                          final lowerType = m.mediaType
+                                              .toLowerCase();
+                                          final lowerUrl = m.fileUrl
+                                              .toLowerCase();
+                                          final isVideo =
+                                              lowerType == 'video' ||
+                                              lowerType.startsWith('video/') ||
+                                              lowerUrl.contains('.mp4') ||
+                                              lowerUrl.contains('.mov') ||
+                                              lowerUrl.contains('.webm');
+
+                                          return ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            child: SizedBox(
                                               width: 72,
                                               height: 72,
-                                              fit: BoxFit.cover,
+                                              child: isVideo
+                                                  ? InkWell(
+                                                      onTap: () =>
+                                                          _openIssueVideo(
+                                                            context,
+                                                            m.fileUrl,
+                                                          ),
+                                                      child: Container(
+                                                        color: AppColors
+                                                            .surfaceMuted,
+                                                        child: const Icon(
+                                                          Icons
+                                                              .play_circle_fill_rounded,
+                                                          color:
+                                                              AppColors.primary,
+                                                          size: 34,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : AppNetworkImage(
+                                                      url: m.fileUrl,
+                                                      width: 72,
+                                                      height: 72,
+                                                      fit: BoxFit.cover,
+                                                    ),
                                             ),
-                                          ),
-                                        )
+                                          );
+                                        })
                                         .toList(),
                                   ),
                                 ],
@@ -367,9 +424,7 @@ class _WarrantyTrackingView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    border: Border(
-                      top: BorderSide(color: AppColors.border),
-                    ),
+                    border: Border(top: BorderSide(color: AppColors.border)),
                   ),
                   child: SafeArea(
                     top: false,
@@ -491,8 +546,8 @@ class _TimelineStepRow extends StatelessWidget {
                       color: (!isDone && isActive)
                           ? const Color(0xFFEA580C)
                           : (isDone
-                              ? AppColors.textPrimary
-                              : AppColors.textSecondary),
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary),
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -535,7 +590,9 @@ class _ScheduleBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatted = DateFormat('HH:mm dd/MM/yyyy').format(scheduledAt.toLocal());
+    final formatted = DateFormat(
+      'HH:mm dd/MM/yyyy',
+    ).format(scheduledAt.toLocal());
 
     return Container(
       width: double.infinity,

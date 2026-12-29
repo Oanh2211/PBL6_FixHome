@@ -12,6 +12,7 @@ class ActivityApiService {
   // Cache để map tên dịch vụ và tên thiết bị nhanh, tránh gọi thừa request
   final Map<int, ServiceCategoryModel> _categoryCache = {};
   final Map<int, List<DeviceTypeModel>> _deviceTypesCache = {};
+  final Map<int, QuoteIssueMediaModel> _mediaCache = {};
 
   /// 1. GET /repair-orders
   Future<List<RepairOrderModel>> getRepairOrders({
@@ -84,7 +85,81 @@ class ActivityApiService {
   /// 4. GET /repair-orders/{orderId}/quotes/{quoteId}
   Future<QuoteModel> getQuoteDetail(int orderId, int quoteId) async {
     final response = await _dio.get('/repair-orders/$orderId/quotes/$quoteId');
-    return QuoteModel.fromJson(response.data);
+    final quote = QuoteModel.fromJson(response.data);
+    return await _enrichQuoteMedia(quote);
+  }
+
+  Future<List<QuoteIssueMediaModel>> getIssueMedia(List<int> mediaIds) async {
+    final result = <QuoteIssueMediaModel>[];
+    for (final id in mediaIds) {
+      if (id <= 0) continue;
+      if (_mediaCache.containsKey(id)) {
+        result.add(_mediaCache[id]!);
+        continue;
+      }
+      try {
+        final response = await _dio.get('/media/$id');
+        final data = response.data is Map<String, dynamic>
+            ? response.data as Map<String, dynamic>
+            : response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : null;
+        if (data == null) continue;
+        final mediaData = data['data'] is Map
+            ? Map<String, dynamic>.from(data['data'] as Map)
+            : data;
+        final media = QuoteIssueMediaModel.fromJson(mediaData);
+        if (media.fileUrl.isNotEmpty) {
+          _mediaCache[id] = media;
+          result.add(media);
+        }
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  Future<QuoteModel> _enrichQuoteMedia(QuoteModel quote) async {
+    if (quote.issueMedia.isNotEmpty) return quote;
+    var mediaIds = quote.mediaIds;
+    if (mediaIds.isEmpty) {
+      try {
+        final orderResponse = await _dio.get('/repair-orders/${quote.orderId}');
+        final orderData = orderResponse.data is Map
+            ? Map<String, dynamic>.from(orderResponse.data as Map)
+            : <String, dynamic>{};
+        mediaIds = (orderData['media_ids'] as List<dynamic>? ?? const [])
+            .map((id) => id is num ? id.toInt() : int.tryParse(id.toString()))
+            .whereType<int>()
+            .toList();
+      } catch (_) {}
+    }
+    final media = await getIssueMedia(mediaIds);
+    if (media.isEmpty) return quote;
+    return QuoteModel(
+      quoteId: quote.quoteId,
+      orderId: quote.orderId,
+      technicianId: quote.technicianId,
+      technician: quote.technician,
+      status: quote.status,
+      distanceKm: quote.distanceKm,
+      matchingScore: quote.matchingScore,
+      estimatedMinAmount: quote.estimatedMinAmount,
+      estimatedMaxAmount: quote.estimatedMaxAmount,
+      discountAmount: quote.discountAmount,
+      discountMinAmount: quote.discountMinAmount,
+      discountMaxAmount: quote.discountMaxAmount,
+      payableMinAmount: quote.payableMinAmount,
+      payableMaxAmount: quote.payableMaxAmount,
+      warrantyDurationDays: quote.warrantyDurationDays,
+      note: quote.note,
+      invitedAt: quote.invitedAt,
+      respondedAt: quote.respondedAt,
+      expiresAt: quote.expiresAt,
+      voucher: quote.voucher,
+      items: quote.items,
+      mediaIds: quote.mediaIds,
+      issueMedia: media,
+    );
   }
 
   /// 5. GET /service-categories/{id}
@@ -188,11 +263,37 @@ class ActivityApiService {
       } catch (_) {}
     }
 
+    final issueMedia = order.issueMedia.isNotEmpty
+        ? order.issueMedia
+        : await _getRepairIssueMedia(order.mediaIds);
+
     return order.copyWith(
       categoryName: category?.name,
       deviceTypeName: matchedDevice?.name,
       deviceIconUrl: matchedDevice?.iconUrl ?? category?.iconUrl,
       matchedQuote: matchedQuote,
+      issueMedia: issueMedia,
+      mediaIds: order.mediaIds,
     );
+  }
+
+  Future<List<IssueMediaModel>> _getRepairIssueMedia(List<int> mediaIds) async {
+    final result = <IssueMediaModel>[];
+    for (final id in mediaIds) {
+      if (id <= 0) continue;
+      try {
+        final response = await _dio.get('/media/$id');
+        final data = response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : null;
+        final mediaData = data?['data'] is Map
+            ? Map<String, dynamic>.from(data!['data'] as Map)
+            : data;
+        if (mediaData == null) continue;
+        final media = IssueMediaModel.fromJson(mediaData);
+        if (media.fileUrl.isNotEmpty) result.add(media);
+      } catch (_) {}
+    }
+    return result;
   }
 }

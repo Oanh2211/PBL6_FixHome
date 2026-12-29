@@ -12,6 +12,65 @@ class _CatalogMeta {
 class TechnicianActivityApi {
   final Dio _dio = DioClient.instance;
 
+  Map<String, dynamic> _unwrapResponseMap(dynamic responseData) {
+    if (responseData is! Map) return const {};
+    final map = Map<String, dynamic>.from(responseData);
+    final nestedPayload = _findPayloadMap(map);
+    if (nestedPayload.isNotEmpty) return nestedPayload;
+    for (final key in const ['data', 'result']) {
+      final nested = map[key];
+      if (nested is Map) {
+        return Map<String, dynamic>.from(nested);
+      }
+    }
+    return map;
+  }
+
+  Map<String, dynamic> _findPayloadMap(Map<String, dynamic> source) {
+    if (source.containsKey('issue_media') ||
+        (source.containsKey('id') && source.containsKey('issue_description'))) {
+      return source;
+    }
+
+    for (final value in source.values) {
+      if (value is Map) {
+        final nested = _findPayloadMap(Map<String, dynamic>.from(value));
+        if (nested.isNotEmpty) return nested;
+      } else if (value is List) {
+        for (final item in value) {
+          if (item is Map) {
+            final nested = _findPayloadMap(Map<String, dynamic>.from(item));
+            if (nested.isNotEmpty) return nested;
+          }
+        }
+      }
+    }
+    return const {};
+  }
+
+  String _normalizeMediaUrl(String rawUrl) {
+    final url = rawUrl.trim();
+    if (url.isEmpty) return '';
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+
+    final baseUri = Uri.tryParse(_dio.options.baseUrl);
+    if (baseUri == null) return url;
+
+    if (url.startsWith('/')) {
+      return baseUri.origin + url;
+    }
+    return '${_dio.options.baseUrl.replaceAll(RegExp(r'/$'), '')}/$url';
+  }
+
+  IssueMediaModel _normalizeIssueMedia(IssueMediaModel media) {
+    return IssueMediaModel(
+      mediaId: media.mediaId,
+      mediaType: media.mediaType,
+      fileUrl: _normalizeMediaUrl(media.fileUrl),
+      mimeType: media.mimeType,
+    );
+  }
+
   /// Cache map categoryId & deviceTypeId -> {name, iconUrl}
   final Map<int, _CatalogMeta> _categoryCache = {};
   final Map<int, _CatalogMeta> _deviceCache = {};
@@ -56,9 +115,7 @@ class TechnicianActivityApi {
           _deviceCache[id] = _CatalogMeta(name: name, iconUrl: iconUrl);
         }
       }
-    } catch (e) {
-      print('Lỗi lấy Device Type của Category $categoryId: $e');
-    }
+    } catch (_) {}
   }
 
   /// Helper lấy iconUrl ưu tiên từ Device, nếu rỗng thì lấy từ Category
@@ -106,7 +163,7 @@ class TechnicianActivityApi {
   Future<TechnicianOrderModel> getOrderDetail(int orderId) async {
     await _ensureCategoriesLoaded();
     final response = await _dio.get('/technician/repair-orders/$orderId');
-    final map = response.data as Map<String, dynamic>;
+    final map = _unwrapResponseMap(response.data);
     final catId = (map['category_id'] as num?)?.toInt() ?? 0;
     final devId = (map['device_type_id'] as num?)?.toInt() ?? 0;
 
@@ -114,19 +171,48 @@ class TechnicianActivityApi {
       await _ensureDevicesLoaded(catId);
     }
 
-    return TechnicianOrderModel.fromJson(
+    final order = TechnicianOrderModel.fromJson(
       map,
       categoryName: _categoryCache[catId]?.name ?? 'Dịch vụ sửa chữa',
       deviceName: _deviceCache[devId]?.name ?? 'Thiết bị gia dụng',
       deviceIconUrl: _resolveIconUrl(catId, devId),
     );
+    final directMedia = order.issueMedia
+        .where((media) => media.fileUrl.trim().isNotEmpty)
+        .map(_normalizeIssueMedia)
+        .toList();
+    if (directMedia.isNotEmpty) {
+      return order.copyWith(issueMedia: directMedia);
+    }
+
+    try {
+      final sharedResponse = await _dio.get('/repair-orders/$orderId');
+      final sharedMap = _unwrapResponseMap(sharedResponse.data);
+      final sharedOrder = TechnicianOrderModel.fromJson(
+        sharedMap,
+        categoryName: _categoryCache[catId]?.name ?? 'Dịch vụ sửa chữa',
+        deviceName: _deviceCache[devId]?.name ?? 'Thiết bị gia dụng',
+        deviceIconUrl: _resolveIconUrl(catId, devId),
+      );
+      if (sharedOrder.issueMedia.isNotEmpty) {
+        final sharedMedia = sharedOrder.issueMedia
+            .where((media) => media.fileUrl.trim().isNotEmpty)
+            .map(_normalizeIssueMedia)
+            .toList();
+        if (sharedMedia.isNotEmpty) {
+          return order.copyWith(issueMedia: sharedMedia);
+        }
+      }
+    } catch (_) {}
+
+    return order;
   }
 
   Future<TechnicianOrderModel> startTravelling(int orderId) async {
     final response = await _dio.post(
       '/technician/repair-orders/$orderId/start-travelling',
     );
-    return _parseOrderWithCache(response.data);
+    return await _parseOrderWithCache(response.data);
   }
 
   /// 4. POST /technician/repair-orders/{orderId}/arrive
@@ -134,7 +220,7 @@ class TechnicianActivityApi {
     final response = await _dio.post(
       '/technician/repair-orders/$orderId/arrive',
     );
-    return _parseOrderWithCache(response.data);
+    return await _parseOrderWithCache(response.data);
   }
 
   /// 5. POST /technician/repair-orders/{orderId}/start-repair
@@ -142,7 +228,7 @@ class TechnicianActivityApi {
     final response = await _dio.post(
       '/technician/repair-orders/$orderId/start-repair',
     );
-    return _parseOrderWithCache(response.data);
+    return await _parseOrderWithCache(response.data);
   }
 
   Future<TechnicianOrderModel> cancelOrder(
@@ -153,7 +239,7 @@ class TechnicianActivityApi {
       '/technician/repair-orders/$orderId/cancel',
       data: {'reason': reason},
     );
-    return _parseOrderWithCache(response.data);
+    return await _parseOrderWithCache(response.data);
   }
 
   /// 6. PUT /technician/repair-orders/{orderId}/quote (Gửi chốt giá sau kiểm tra)
@@ -241,18 +327,52 @@ class TechnicianActivityApi {
         'media_ids': allMediaIds,
       },
     );
-    return _parseOrderWithCache(response.data);
+    return await _parseOrderWithCache(response.data);
   }
 
-  TechnicianOrderModel _parseOrderWithCache(dynamic data) {
-    final map = data as Map<String, dynamic>;
+  Future<TechnicianOrderModel> _parseOrderWithCache(dynamic data) async {
+    final map = _unwrapResponseMap(data);
     final catId = (map['category_id'] as num?)?.toInt() ?? 0;
     final devId = (map['device_type_id'] as num?)?.toInt() ?? 0;
-    return TechnicianOrderModel.fromJson(
+    final order = TechnicianOrderModel.fromJson(
       map,
       categoryName: _categoryCache[catId]?.name ?? 'Dịch vụ sửa chữa',
       deviceName: _deviceCache[devId]?.name ?? 'Thiết bị gia dụng',
       deviceIconUrl: _resolveIconUrl(catId, devId),
     );
+    return await _enrichIssueMedia(order);
+  }
+
+  Future<TechnicianOrderModel> _enrichIssueMedia(
+    TechnicianOrderModel order,
+  ) async {
+    final mediaItems = order.issueMedia
+        .where((media) => media.fileUrl.isNotEmpty)
+        .map(_normalizeIssueMedia)
+        .toList();
+
+    if (mediaItems.isNotEmpty) {
+      return order.copyWith(issueMedia: mediaItems);
+    }
+
+    try {
+      final fallbackResponse = await _dio.get('/repair-orders/${order.id}');
+      final fallbackMap = _unwrapResponseMap(fallbackResponse.data);
+      final fallbackOrder = TechnicianOrderModel.fromJson(
+        fallbackMap,
+        categoryName: order.categoryName,
+        deviceName: order.deviceName,
+        deviceIconUrl: order.deviceIconUrl,
+      );
+      final fallbackMedia = fallbackOrder.issueMedia
+          .where((media) => media.fileUrl.isNotEmpty)
+          .map(_normalizeIssueMedia)
+          .toList();
+      if (fallbackMedia.isNotEmpty) {
+        return order.copyWith(issueMedia: fallbackMedia);
+      }
+    } catch (_) {}
+
+    return order;
   }
 }

@@ -7,6 +7,7 @@ import 'package:fixhome/features/technician/activity/page/technician_final_quote
 import 'package:fixhome/features/technician/chat/page/technician_chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../cubit/technician_order_detail_cubit.dart';
 import '../model/technician_order_model.dart';
 
@@ -28,6 +29,25 @@ class TechnicianOrderDetailPage extends StatelessWidget {
 
 class _TechnicianOrderDetailView extends StatelessWidget {
   const _TechnicianOrderDetailView();
+
+  bool _isVideo(IssueMediaModel media) {
+    final type = media.mediaType.toLowerCase();
+    final mimeType = media.mimeType.toLowerCase();
+    final url = media.fileUrl.toLowerCase();
+    return type == 'video' ||
+        type.startsWith('video/') ||
+        mimeType.startsWith('video/') ||
+        url.contains('.mp4') ||
+        url.contains('.mov') ||
+        url.contains('.webm');
+  }
+
+  Future<void> _openVideo(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 
   Future<void> _showCancelDialog(BuildContext context) async {
     final reasonController = TextEditingController();
@@ -585,9 +605,11 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Hình ảnh tình trạng thiết bị',
-                    style: TextStyle(
+                  Text(
+                    'technician.activity.detail.view_media'.tr(
+                      args: ['${order.issueMedia.length}'],
+                    ),
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -595,15 +617,6 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                   ),
                 ],
               ),
-              if (order.issueMedia.isNotEmpty)
-                Text(
-                  '${order.issueMedia.length} ảnh',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -633,23 +646,54 @@ class _TechnicianOrderDetailView extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final media = order.issueMedia[index];
-                  return GestureDetector(
-                    onTap: () =>
-                        _showMediaPreviewDialog(context, media.fileUrl),
-                    child: AppNetworkImage(
-                      url: media.fileUrl,
-                      width: 84,
-                      height: 84,
-                      fit: BoxFit.cover,
-                      borderRadius: BorderRadius.circular(10),
-                      fallback: Container(
-                        width: 84,
-                        height: 84,
-                        color: AppColors.surfaceMuted,
-                        child: const Icon(
-                          Icons.broken_image_outlined,
-                          color: AppColors.textHint,
-                        ),
+                  return SizedBox(
+                    width: 84,
+                    height: 84,
+                    child: GestureDetector(
+                      onTap: () {
+                        if (_isVideo(media)) {
+                          _openVideo(context, media.fileUrl);
+                        } else {
+                          _showMediaPreviewDialog(context, media.fileUrl);
+                        }
+                      },
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (_isVideo(media))
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceMuted,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                            )
+                          else
+                            AppNetworkImage(
+                              url: media.fileUrl,
+                              width: 84,
+                              height: 84,
+                              fit: BoxFit.cover,
+                              borderRadius: BorderRadius.circular(10),
+                              fallback: Container(
+                                width: 84,
+                                height: 84,
+                                color: AppColors.surfaceMuted,
+                                child: const Icon(
+                                  Icons.broken_image_outlined,
+                                  color: AppColors.textHint,
+                                ),
+                              ),
+                            ),
+                          if (_isVideo(media))
+                            const Center(
+                              child: Icon(
+                                Icons.play_circle_fill_rounded,
+                                color: AppColors.primary,
+                                size: 38,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   );

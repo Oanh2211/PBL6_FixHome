@@ -145,30 +145,6 @@ class _ViewQuoteBody extends StatelessWidget {
                                   color: AppColors.textPrimary,
                                 ),
                               ),
-                              if (state.quotes.isNotEmpty)
-                                ElevatedButton(
-                                  onPressed: cubit.refreshQuotes,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                  child: Text(
-                                    'customer.find_technician.add_tech_option'
-                                        .tr(),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
                           const SizedBox(height: 12),
@@ -624,7 +600,10 @@ class _ViewQuoteBody extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 2,
+                      runSpacing: 2,
                       children: [
                         const Icon(Icons.star, size: 14, color: Colors.amber),
                         const SizedBox(width: 3),
@@ -643,6 +622,14 @@ class _ViewQuoteBody extends StatelessWidget {
                             color: AppColors.textSecondary,
                           ),
                         ),
+                        if (quote.technician.experienceLevel.isNotEmpty)
+                          Text(
+                            ' • ${quote.technician.experienceLabelKey.startsWith('customer.') ? quote.technician.experienceLabelKey.tr() : quote.technician.experienceLabelKey}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                   ],
@@ -779,24 +766,6 @@ class _ViewQuoteBody extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-
-          // 4. Số lượng đánh giá của thợ
-          Center(
-            child: InkWell(
-              onTap: () {},
-              child: Text(
-                'customer.find_technician.view_profile_and_reviews'.tr(
-                  args: ['${quote.technician.completedOrderCount}'],
-                ),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
           ),
         ],
       ),

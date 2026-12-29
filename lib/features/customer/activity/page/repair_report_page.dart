@@ -532,7 +532,15 @@ class _AcceptanceMediaCard extends StatelessWidget {
     required this.onOpenVideo,
   });
 
-  bool get _isVideo => media.mediaType.toUpperCase() == 'VIDEO';
+  bool get _isVideo {
+    final lowerType = media.mediaType.toLowerCase();
+    final lowerUrl = media.mediaUrl.toLowerCase();
+    return lowerType == 'video' ||
+        lowerType.startsWith('video/') ||
+        lowerUrl.contains('.mp4') ||
+        lowerUrl.contains('.mov') ||
+        lowerUrl.contains('.webm');
+  }
 
   @override
   Widget build(BuildContext context) {
