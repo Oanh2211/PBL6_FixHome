@@ -40,7 +40,65 @@ class FindTechnicianApi {
   /// 4. GET /repair-orders/{orderId}/quotes/{quoteId}
   Future<TechnicianQuoteModel> getQuoteDetail(int orderId, int quoteId) async {
     final res = await _dio.get('/repair-orders/$orderId/quotes/$quoteId');
-    return TechnicianQuoteModel.fromJson(res.data);
+    final quote = TechnicianQuoteModel.fromJson(res.data);
+    if (quote.issueMedia.isNotEmpty) return quote;
+
+    final media = <QuoteIssueMediaModel>[];
+    var mediaIds = quote.mediaIds;
+    if (mediaIds.isEmpty) {
+      try {
+        final orderRes = await _dio.get('/repair-orders/$orderId');
+        final orderData = orderRes.data is Map
+            ? Map<String, dynamic>.from(orderRes.data as Map)
+            : <String, dynamic>{};
+        mediaIds = (orderData['media_ids'] as List<dynamic>? ?? [])
+            .map((id) => id is num ? id.toInt() : int.tryParse(id.toString()))
+            .whereType<int>()
+            .toList();
+      } catch (_) {}
+    }
+    for (final id in mediaIds) {
+      if (id <= 0) continue;
+      try {
+        final mediaRes = await _dio.get('/media/$id');
+        final data = mediaRes.data is Map
+            ? Map<String, dynamic>.from(mediaRes.data as Map)
+            : null;
+        final mediaData = data?['data'] is Map
+            ? Map<String, dynamic>.from(data!['data'] as Map)
+            : data;
+        if (mediaData == null) continue;
+        final item = QuoteIssueMediaModel.fromJson(mediaData);
+        if (item.fileUrl.isNotEmpty) media.add(item);
+      } catch (_) {}
+    }
+
+    if (media.isEmpty) return quote;
+    return TechnicianQuoteModel(
+      quoteId: quote.quoteId,
+      orderId: quote.orderId,
+      technicianId: quote.technicianId,
+      technician: quote.technician,
+      status: quote.status,
+      distanceKm: quote.distanceKm,
+      matchingScore: quote.matchingScore,
+      estimatedMinAmount: quote.estimatedMinAmount,
+      estimatedMaxAmount: quote.estimatedMaxAmount,
+      discountAmount: quote.discountAmount,
+      discountMinAmount: quote.discountMinAmount,
+      discountMaxAmount: quote.discountMaxAmount,
+      payableMinAmount: quote.payableMinAmount,
+      payableMaxAmount: quote.payableMaxAmount,
+      warrantyDurationDays: quote.warrantyDurationDays,
+      note: quote.note,
+      invitedAt: quote.invitedAt,
+      respondedAt: quote.respondedAt,
+      expiresAt: quote.expiresAt,
+      voucher: quote.voucher,
+      items: quote.items,
+      mediaIds: quote.mediaIds,
+      issueMedia: media,
+    );
   }
 
   /// 5. GET /repair-orders/{orderId}/quotes/{quoteId}/vouchers

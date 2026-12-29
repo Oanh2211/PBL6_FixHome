@@ -356,6 +356,19 @@ class TechnicianOrderDetailCubit extends Cubit<TechnicianOrderDetailState> {
             : updated.issueMedia,
       );
 
+      try {
+        final fresh = await _api.getOrderDetail(order.id);
+        if (fresh.issueMedia.isNotEmpty) {
+          updated = fresh.copyWith(
+            status: updated.status,
+            categoryName: order.categoryName,
+            deviceName: order.deviceName,
+            deviceIconUrl: order.deviceIconUrl,
+            issueMedia: fresh.issueMedia,
+          );
+        }
+      } catch (_) {}
+
       emit(
         currentState.copyWith(
           order: updated,

@@ -3,6 +3,7 @@ import 'package:fixhome/features/customer/home/find_technician/model/quote_model
 import 'package:fixhome/features/customer/home/find_technician/page/select_voucher_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:fixhome/common/constants/app_color.dart';
 import '../cubit/find_technician_cubit.dart';
@@ -27,6 +28,22 @@ class _QuoteDetailPageState extends State<QuoteDetailPage> {
   String _formatCurrency(num amount) {
     final formatter = NumberFormat('#,###', 'vi_VN');
     return '${formatter.format(amount).replaceAll(',', '.')}đ';
+  }
+
+  bool _isVideo(String mediaType, String url) {
+    final type = mediaType.toLowerCase();
+    final lowerUrl = url.toLowerCase();
+    return type == 'video' ||
+        type.startsWith('video/') ||
+        lowerUrl.contains('.mp4') ||
+        lowerUrl.contains('.mov') ||
+        lowerUrl.contains('.webm');
+  }
+
+  Future<void> _openIssueVideo(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -83,6 +100,71 @@ class _QuoteDetailPageState extends State<QuoteDetailPage> {
                               ),
                             ),
                             const SizedBox(height: 14),
+
+                            if (detail.issueMedia.isNotEmpty) ...[
+                              Text(
+                                'customer.activity.warranty.issue_detail_title'
+                                    .tr(),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: detail.issueMedia
+                                    .where((media) => media.fileUrl.isNotEmpty)
+                                    .map(
+                                      (media) => InkWell(
+                                        onTap:
+                                            _isVideo(
+                                              media.mediaType,
+                                              media.fileUrl,
+                                            )
+                                            ? () =>
+                                                  _openIssueVideo(media.fileUrl)
+                                            : null,
+                                        child: Container(
+                                          width: 72,
+                                          height: 72,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surfaceMuted,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.border,
+                                            ),
+                                          ),
+                                          child:
+                                              _isVideo(
+                                                media.mediaType,
+                                                media.fileUrl,
+                                              )
+                                              ? const Icon(
+                                                  Icons
+                                                      .play_circle_fill_rounded,
+                                                  color: AppColors.primary,
+                                                  size: 34,
+                                                )
+                                              : ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(9),
+                                                  child: Image.network(
+                                                    media.fileUrl,
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
 
                             if (detail.items.isNotEmpty) ...[
                               ...detail.items.map(
@@ -227,8 +309,8 @@ class _QuoteDetailPageState extends State<QuoteDetailPage> {
                             ),
                             const Divider(height: 24, color: AppColors.border),
 
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'customer.find_technician.final_total_cost'
@@ -239,12 +321,17 @@ class _QuoteDetailPageState extends State<QuoteDetailPage> {
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                Text(
-                                  '${_formatCurrency(detail.payableMinAmount)} - ${_formatCurrency(detail.payableMaxAmount)}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
+                                const SizedBox(height: 6),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                    '${_formatCurrency(detail.payableMinAmount)} - ${_formatCurrency(detail.payableMaxAmount)}',
+                                    textAlign: TextAlign.end,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                 ),
                               ],

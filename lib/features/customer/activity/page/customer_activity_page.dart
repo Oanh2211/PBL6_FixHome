@@ -873,19 +873,37 @@ class _OrderActivityCard extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Row(
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 2,
+                          runSpacing: 2,
                           children: [
                             const Icon(
                               Icons.star_rounded,
                               color: Color(0xFFF59E0B),
                               size: 15,
                             ),
-                            const SizedBox(width: 2),
                             Text(
-                              tech.averageRating.toStringAsFixed(2),
+                              tech.averageRating.toStringAsFixed(1),
                               style: const TextStyle(
                                 color: Color(0xFFD97706),
                                 fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const Text(
+                              '  •  ',
+                              style: TextStyle(
+                                color: AppColors.textHint,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              'customer.find_technician.completed_orders'.tr(
+                                args: ['${tech.completedOrderCount}'],
+                              ),
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -897,7 +915,11 @@ class _OrderActivityCard extends StatelessWidget {
                               ),
                               Flexible(
                                 child: Text(
-                                  tech.experienceLevel!,
+                                  tech.experienceLabelKey.startsWith(
+                                        'customer.',
+                                      )
+                                      ? tech.experienceLabelKey.tr()
+                                      : tech.experienceLabelKey,
                                   style: const TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
@@ -909,25 +931,6 @@ class _OrderActivityCard extends StatelessWidget {
                           ],
                         ),
                       ],
-                    ),
-                  ),
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(
-                        Icons.phone_outlined,
-                        color: AppColors.primary,
-                        size: 18,
-                      ),
-                      onPressed: () {
-                        // Xử lý gọi điện
-                      },
                     ),
                   ),
                 ],

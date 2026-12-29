@@ -12,6 +12,7 @@ import 'package:fixhome/features/customer/chat/page/chat_page.dart';
 import 'package:fixhome/features/customer/account/complaint/page/create_complaint_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../cubit/order_tracking_cubit.dart';
 import '../cubit/order_tracking_state.dart';
 
@@ -44,6 +45,22 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
   bool _isCheckingReview = false;
   bool _reviewStatusChecked = false;
   bool _reviewStatusFailed = false;
+
+  Future<void> _openIssueVideo(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  bool _isVideo(String mediaType, String url) {
+    final type = mediaType.toLowerCase();
+    final lowerUrl = url.toLowerCase();
+    return type == 'video' ||
+        type.startsWith('video/') ||
+        lowerUrl.contains('.mp4') ||
+        lowerUrl.contains('.mov') ||
+        lowerUrl.contains('.webm');
+  }
 
   Future<void> _checkReviewStatus(int orderId) async {
     setState(() => _isCheckingReview = true);
@@ -338,13 +355,61 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      '${tech.averageRating.toStringAsFixed(1)} (${tech.completedOrderCount})',
+                                      tech.averageRating.toStringAsFixed(1),
                                       style: const TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
+                                    const Text(
+                                      '  •  ',
+                                      style: TextStyle(
+                                        color: AppColors.textHint,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        'customer.find_technician.completed_orders'
+                                            .tr(
+                                              args: [
+                                                '${tech.completedOrderCount}',
+                                              ],
+                                            ),
+                                        style: const TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (tech.experienceLevel != null &&
+                                        tech.experienceLevel!.isNotEmpty) ...[
+                                      const Text(
+                                        '  •  ',
+                                        style: TextStyle(
+                                          color: AppColors.textHint,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          tech.experienceLabelKey.startsWith(
+                                                'customer.',
+                                              )
+                                              ? tech.experienceLabelKey.tr()
+                                              : tech.experienceLabelKey,
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],
@@ -670,6 +735,65 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                                       fontSize: 12,
                                     ),
                                   ),
+                                  if (order.issueMedia.isNotEmpty) ...[
+                                    const SizedBox(height: 10),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: order.issueMedia
+                                          .where(
+                                            (media) => media.fileUrl.isNotEmpty,
+                                          )
+                                          .map(
+                                            (media) => InkWell(
+                                              onTap:
+                                                  _isVideo(
+                                                    media.mediaType,
+                                                    media.fileUrl,
+                                                  )
+                                                  ? () => _openIssueVideo(
+                                                      media.fileUrl,
+                                                    )
+                                                  : null,
+                                              child: Container(
+                                                width: 72,
+                                                height: 72,
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.surfaceMuted,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                    color: AppColors.border,
+                                                  ),
+                                                ),
+                                                child:
+                                                    _isVideo(
+                                                      media.mediaType,
+                                                      media.fileUrl,
+                                                    )
+                                                    ? const Icon(
+                                                        Icons
+                                                            .play_circle_fill_rounded,
+                                                        color:
+                                                            AppColors.primary,
+                                                        size: 34,
+                                                      )
+                                                    : ClipRRect(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              9,
+                                                            ),
+                                                        child: Image.network(
+                                                          media.fileUrl,
+                                                          fit: BoxFit.cover,
+                                                        ),
+                                                      ),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),

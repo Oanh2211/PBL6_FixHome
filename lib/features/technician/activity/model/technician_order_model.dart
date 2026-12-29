@@ -12,10 +12,22 @@ class IssueMediaModel {
   });
 
   factory IssueMediaModel.fromJson(Map<String, dynamic> json) {
+    final rawMediaId = json['media_id'] ?? json['id'];
+    final rawUrl =
+        json['file_url'] ??
+        json['media_url'] ??
+        json['url'] ??
+        json['path'] ??
+        json['download_url'];
     return IssueMediaModel(
-      mediaId: (json['media_id'] as num?)?.toInt() ?? 0,
-      mediaType: json['media_type']?.toString() ?? 'IMAGE',
-      fileUrl: json['file_url']?.toString() ?? '',
+      mediaId: rawMediaId is num
+          ? rawMediaId.toInt()
+          : int.tryParse(rawMediaId?.toString() ?? '') ?? 0,
+      mediaType:
+          json['media_type']?.toString() ??
+          json['mime_type']?.toString().split('/').first.toUpperCase() ??
+          'IMAGE',
+      fileUrl: rawUrl?.toString().trim() ?? '',
       mimeType: json['mime_type']?.toString() ?? '',
     );
   }
@@ -46,6 +58,7 @@ class TechnicianOrderModel {
   final DateTime? completedAt;
   final DateTime? createdAt;
   final List<IssueMediaModel> issueMedia;
+  final List<int> mediaIds;
 
   // Mapped names từ API Category & Device
   final String categoryName;
@@ -85,6 +98,7 @@ class TechnicianOrderModel {
     this.completedAt,
     this.createdAt,
     this.issueMedia = const [],
+    this.mediaIds = const [],
     this.categoryName = '',
     this.deviceName = '',
     this.deviceIconUrl = '',
@@ -150,11 +164,36 @@ class TechnicianOrderModel {
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'].toString())?.toLocal()
           : null,
-      issueMedia:
-          (json['issue_media'] as List<dynamic>?)
-              ?.map((e) => IssueMediaModel.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          [],
+      issueMedia: () {
+        final raw = json['issue_media'];
+        if (raw is List) {
+          final result = <IssueMediaModel>[];
+          for (final item in raw) {
+            if (item is Map) {
+              final media = IssueMediaModel.fromJson(
+                Map<String, dynamic>.from(item),
+              );
+              if (media.mediaId > 0 || media.fileUrl.isNotEmpty) {
+                result.add(media);
+              }
+            }
+          }
+          return result;
+        }
+        if (raw is Map) {
+          final media = IssueMediaModel.fromJson(
+            Map<String, dynamic>.from(raw),
+          );
+          return media.mediaId > 0 || media.fileUrl.isNotEmpty
+              ? <IssueMediaModel>[media]
+              : const <IssueMediaModel>[];
+        }
+        return const <IssueMediaModel>[];
+      }(),
+      mediaIds: (json['media_ids'] as List<dynamic>? ?? const [])
+          .map((id) => id is num ? id.toInt() : int.tryParse(id.toString()))
+          .whereType<int>()
+          .toList(),
       categoryName: categoryName,
       deviceName: deviceName,
       deviceIconUrl: deviceIconUrl,
@@ -177,6 +216,7 @@ class TechnicianOrderModel {
     String? deviceName,
     String? deviceIconUrl,
     List<IssueMediaModel>? issueMedia,
+    List<int>? mediaIds,
     String? workPerformed,
     int? warrantyDurationDays,
     bool? isQuoteSubmitted,
@@ -206,6 +246,7 @@ class TechnicianOrderModel {
       completedAt: completedAt,
       createdAt: createdAt,
       issueMedia: issueMedia ?? this.issueMedia,
+      mediaIds: mediaIds ?? this.mediaIds,
       categoryName: categoryName ?? this.categoryName,
       deviceName: deviceName ?? this.deviceName,
       deviceIconUrl: deviceIconUrl ?? this.deviceIconUrl,

@@ -1,5 +1,28 @@
 import 'package:fixhome/features/customer/activity/model/quote_model.dart';
 
+class IssueMediaModel {
+  final int mediaId;
+  final String mediaType;
+  final String fileUrl;
+  final String mimeType;
+
+  const IssueMediaModel({
+    required this.mediaId,
+    required this.mediaType,
+    required this.fileUrl,
+    required this.mimeType,
+  });
+
+  factory IssueMediaModel.fromJson(Map<String, dynamic> json) {
+    return IssueMediaModel(
+      mediaId: (json['media_id'] as num?)?.toInt() ?? 0,
+      mediaType: json['media_type']?.toString() ?? '',
+      fileUrl: (json['file_url'] ?? json['media_url'])?.toString() ?? '',
+      mimeType: json['mime_type']?.toString() ?? '',
+    );
+  }
+}
+
 class RepairOrderModel {
   final int id;
   final String orderCode;
@@ -31,6 +54,8 @@ class RepairOrderModel {
   final String? deviceTypeName;
   final String? deviceIconUrl;
   final QuoteModel? matchedQuote;
+  final List<IssueMediaModel> issueMedia;
+  final List<int> mediaIds;
 
   RepairOrderModel({
     required this.id,
@@ -61,6 +86,8 @@ class RepairOrderModel {
     this.deviceTypeName,
     this.deviceIconUrl,
     this.matchedQuote,
+    this.issueMedia = const [],
+    this.mediaIds = const [],
   });
 
   factory RepairOrderModel.fromJson(Map<String, dynamic> json) {
@@ -103,6 +130,14 @@ class RepairOrderModel {
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'])
           : null,
+      issueMedia: (json['issue_media'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(IssueMediaModel.fromJson)
+          .toList(),
+      mediaIds: (json['media_ids'] as List<dynamic>? ?? const [])
+          .map((id) => id is num ? id.toInt() : int.tryParse(id.toString()))
+          .whereType<int>()
+          .toList(),
     );
   }
 
@@ -111,6 +146,8 @@ class RepairOrderModel {
     String? deviceTypeName,
     String? deviceIconUrl,
     QuoteModel? matchedQuote,
+    List<IssueMediaModel>? issueMedia,
+    List<int>? mediaIds,
   }) {
     return RepairOrderModel(
       id: id,
@@ -141,6 +178,8 @@ class RepairOrderModel {
       deviceTypeName: deviceTypeName ?? this.deviceTypeName,
       deviceIconUrl: deviceIconUrl ?? this.deviceIconUrl,
       matchedQuote: matchedQuote ?? this.matchedQuote,
+      issueMedia: issueMedia ?? this.issueMedia,
+      mediaIds: mediaIds ?? this.mediaIds,
     );
   }
 }
